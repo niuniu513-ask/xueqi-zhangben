@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学期账本 · 学分体检 + 全班综测</title>
+<style>
+  :root{
+    --bg:#0f1523; --panel:#161e30; --panel2:#1c2740; --line:#2a3654;
+    --ink:#e8edf7; --ink2:#9aa8c2; --ink3:#7b88a2;
+    --ok:#35c98a; --warn:#f5a623; --bad:#f2596b; --accent:#5b8cff; --accent2:#8b5cf6;
+    --mono:ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    background:radial-gradient(1200px 600px at 15% -10%,#1b2745 0%,transparent 60%),
+               radial-gradient(900px 500px at 85% 0%,#241b3d 0%,transparent 55%),
+               var(--bg);
+    color:var(--ink); min-height:100vh; padding:32px 20px 80px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px;margin:0 auto}
+  header{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:22px;flex-wrap:wrap}
+  .brand{display:flex;gap:14px;align-items:center}
+  .logo{width:46px;height:46px;border-radius:13px;flex:0 0 auto;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:grid;place-items:center;font-weight:800;font-size:19px;color:#fff;
+    box-shadow:0 8px 24px rgba(91,140,255,.32);}
+  h1{font-size:21px;letter-spacing:.4px;font-weight:700}
+  .sub{font-size:12.5px;color:var(--ink3);margin-top:3px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap}
+  .badge{font-size:11.5px;padding:5px 11px;border-radius:999px;
+    background:rgba(53,201,138,.12);color:var(--ok);
+    border:1px solid rgba(53,201,138,.28);white-space:nowrap;}
+  .badge.gray{background:rgba(154,168,194,.09);color:var(--ink2);border-color:rgba(154,168,194,.2)}
+
+  /* 主 tab */
+  .tabs{display:flex;gap:9px;margin-bottom:20px}
+  .tab{
+    flex:0 0 auto;display:flex;align-items:center;gap:9px;
+    padding:12px 20px;border-radius:13px;cursor:pointer;font-size:14px;font-weight:700;
+    background:var(--panel);border:1px solid var(--line);color:var(--ink2);transition:.18s;
+  }
+  .tab:hover{border-color:#3d4d73;color:var(--ink)}
+  .tab.on{background:linear-gradient(180deg,rgba(91,140,255,.2),rgba(91,140,255,.07));
+    border-color:rgba(91,140,255,.6);color:var(--ink);box-shadow:0 6px 20px rgba(91,140,255,.14)}
+  .tab .role{font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(154,168,194,.14);
+    color:var(--ink3);font-weight:700;letter-spacing:.3px}
+  .tab.on .role{background:rgba(91,140,255,.22);color:#9db8ff}
+
+  .steps{display:flex;gap:10px;margin-bottom:22px;flex-wrap:wrap}
+  .step{flex:1;min-width:150px;padding:12px 15px;border-radius:12px;cursor:pointer;
+    background:var(--panel);border:1px solid var(--line);transition:.18s}
+  .step:hover{border-color:#3a4a70}
+  .step.on{background:linear-gradient(180deg,rgba(91,140,255,.16),rgba(91,140,255,.06));border-color:rgba(91,140,255,.55)}
+  .step .n{font-size:10.5px;color:var(--ink3);letter-spacing:1.2px;font-weight:700}
+  .step.on .n{color:var(--accent)}
+  .step .t{font-size:13.5px;margin-top:4px;font-weight:600}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px}
+  .panel h2{font-size:15px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:9px}
+  .panel h2 .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+  .hint{font-size:12.5px;color:var(--ink3);line-height:1.75;margin-bottom:16px}
+  .hint b{color:var(--warn);font-weight:600}
+
+  input,select,textarea{background:#101827;border:1px solid var(--line);color:var(--ink);
+    padding:9px 11px;border-radius:9px;font-size:13px;font-family:inherit;
+    outline:none;transition:.15s;width:100%;}
+  textarea{resize:vertical;min-height:44px;line-height:1.55}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,140,255,.14)}
+  input::placeholder,textarea::placeholder{color:#4d5a75}
+  label{font-size:11.5px;color:var(--ink3);display:block;margin-bottom:6px;font-weight:600;letter-spacing:.3px}
+
+  .row{display:flex;gap:10px;align-items:center}
+  .row .grow{flex:1}
+  .w80{width:80px;flex:0 0 80px}
+  .w110{width:110px;flex:0 0 110px}
+
+  button{font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;
+    border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    padding:10px 16px;border-radius:10px;transition:.16s;}
+  button:hover{border-color:#42527a;background:#22304f}
+  button.primary{background:linear-gradient(135deg,var(--accent),#4a6fe0);
+    border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(91,140,255,.3)}
+  button.primary:hover{filter:brightness(1.08)}
+  button.ghost{background:transparent}
+  button.danger{color:var(--bad);border-color:rgba(242,89,107,.3);padding:7px 11px;font-size:12px}
+  button.danger:hover{background:rgba(242,89,107,.1)}
+  button.sm{padding:7px 12px;font-size:12px}
+  button:disabled{opacity:.45;cursor:not-allowed}
+
+  .mod{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+  .mod-head{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+  .mod-head .idx{width:24px;height:24px;border-radius:7px;background:rgba(91,140,255,.16);
+    color:var(--accent);display:grid;place-items:center;font-size:11.5px;font-weight:800;flex:0 0 auto}
+  .course-list{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+  .course-row{display:flex;gap:7px;align-items:center;font-size:12.5px}
+  .course-row input{font-size:12.5px;padding:7px 9px}
+
+  .grid2{display:grid;grid-template-columns:280px 1fr;gap:18px}
+  @media(max-width:820px){.grid2{grid-template-columns:1fr}}
+  .ring-box{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 0}
+  .ring{position:relative;width:196px;height:196px}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring .big{font-size:38px;font-weight:800;letter-spacing:-1px;font-family:var(--mono)}
+  .ring .cap{font-size:11.5px;color:var(--ink3);margin-top:2px;letter-spacing:1px}
+  .ring-sub{font-size:12.5px;color:var(--ink2);margin-top:14px;text-align:center;line-height:1.7}
+
+  .modbar{margin-bottom:13px}
+  .modbar .top{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px}
+  .modbar .top .name{font-weight:600}
+  .modbar .top .num{font-family:var(--mono);font-size:12px;color:var(--ink2)}
+  .track{height:7px;background:#0d1524;border-radius:99px;overflow:hidden}
+  .fill{height:100%;border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+
+  .issue{display:flex;gap:11px;padding:12px 13px;border-radius:11px;
+    background:var(--panel2);border-left:3px solid var(--warn);margin-bottom:9px}
+  .issue.bad{border-left-color:var(--bad)}
+  .issue.info{border-left-color:var(--accent)}
+  .issue.ok{border-left-color:var(--ok)}
+  .issue .ic{font-size:14px;flex:0 0 auto;line-height:1.5}
+  .issue .bd{flex:1;min-width:0}
+  .issue .ti{font-size:13px;font-weight:600;margin-bottom:3px}
+  .issue .de{font-size:12px;color:var(--ink2);line-height:1.72}
+  .issue .de code{font-family:var(--mono);font-size:11.5px;background:#0d1524;padding:1px 5px;border-radius:4px;color:var(--accent)}
+  .issue .de b{color:var(--warn)}
+
+  .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+  @media(max-width:700px){.kpi{grid-template-columns:repeat(2,1fr)}}
+  .kpi .c{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:13px}
+  .kpi .c .k{font-size:11px;color:var(--ink3);letter-spacing:.4px;margin-bottom:6px}
+  .kpi .c .v{font-size:20px;font-weight:800;font-family:var(--mono);letter-spacing:-.5px}
+  .kpi .c .v small{font-size:11px;font-weight:600;opacity:.65;margin-left:2px}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+  th{font-size:11px;color:var(--ink3);letter-spacing:.5px;font-weight:700}
+  td.mono{font-family:var(--mono)}
+
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);
+    background:#22304f;border:1px solid #3a4a70;color:var(--ink);
+    padding:11px 20px;border-radius:11px;font-size:13px;opacity:0;
+    transition:.28s;z-index:999;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .foot{text-align:center;font-size:11.5px;color:var(--ink3);margin-top:26px;line-height:1.9}
+  .hidden{display:none!important}
+  .divider{height:1px;background:var(--line);margin:18px 0}
+  .flex-end{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+  .flex-between{display:flex;justify-content:space-between;gap:9px;flex-wrap:wrap;align-items:center}
+
+  /* ============ 综测专用 ============ */
+  .dim-table{width:100%;font-size:12.5px}
+  .dim-table th:nth-child(1),.dim-table td:nth-child(1){width:38%}
+  .dim-table th:nth-child(2),.dim-table td:nth-child(2){width:20%}
+  .dim-table th:nth-child(3),.dim-table td:nth-child(3){width:20%}
+  .dim-table th:last-child,.dim-table td:last-child{width:56px}
+  .weight-sum{font-family:var(--mono);font-size:13px;font-weight:700;padding:3px 9px;border-radius:7px}
+  .weight-sum.ok{background:rgba(53,201,138,.14);color:var(--ok)}
+  .weight-sum.bad{background:rgba(242,89,107,.14);color:var(--bad)}
+
+  .sheet-wrap{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:12px}
+  .sheet{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:100%}
+  .sheet th{position:sticky;top:0;z-index:3;background:#182136;white-space:nowrap;
+    border-bottom:1px solid var(--line)}
+  .sheet th:first-child,.sheet td:first-child{position:sticky;left:0;z-index:2;background:#161e30}
+  .sheet th:first-child{z-index:4;background:#182136}
+  .sheet td{padding:6px 7px;border-bottom:1px solid rgba(42,54,84,.6)}
+  .sheet input{padding:7px 8px;font-size:12.5px;border-radius:7px;min-width:56px}
+  .sheet .nm input{min-width:74px}
+  .sheet .sno input{min-width:104px;font-family:var(--mono);font-size:12px}
+  .sheet tr:hover td{background:rgba(91,140,255,.05)}
+  .sheet tr:hover td:first-child{background:#1a2440}
+
+  .total-cell{font-family:var(--mono);font-weight:800;font-size:13.5px;color:var(--accent)}
+  .rank-pill{font-family:var(--mono);font-weight:800;font-size:12px;
+    padding:2px 8px;border-radius:7px;background:rgba(91,140,255,.14);color:var(--accent)}
+  .rank-pill.top{background:rgba(245,166,35,.16);color:var(--warn)}
+  .grade-pill{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;
+    background:rgba(139,92,246,.16);color:#b9a3ff}
+
+  .modal{position:fixed;inset:0;z-index:500;background:rgba(6,10,18,.72);
+    display:grid;place-items:center;padding:20px;backdrop-filter:blur(3px)}
+  .modal-box{background:var(--panel);border:1px solid #334266;border-radius:16px;
+    padding:22px;width:min(640px,100%);max-height:86vh;overflow:auto;
+    box-shadow:0 24px 60px rgba(0,0,0,.55)}
+  .modal-box h3{font-size:15px;margin-bottom:4px}
+  .modal-box .sm-hint{font-size:12px;color:var(--ink3);margin-bottom:16px;line-height:1.7}
+  .extra-row{display:flex;gap:7px;align-items:center;margin-bottom:8px;font-size:12.5px}
+  .extra-row select{width:96px;flex:0 0 96px}
+  .extra-row input[type=number]{width:74px;flex:0 0 74px}
+  .extra-row .proof{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink3);
+    white-space:nowrap;flex:0 0 auto}
+  .extra-row .proof input{width:auto}
+
+  .grade-band{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .band{font-size:11.5px;padding:5px 10px;border-radius:8px;background:var(--panel2);
+    border:1px solid var(--line);color:var(--ink2)}
+  .band b{color:var(--ink);font-family:var(--mono)}
+  .band-editor{display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+    margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+  .band-editor .lbl{font-size:11.5px;color:var(--ink3)}
+  .band-edit-item{display:flex;align-items:center;gap:5px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:9px;padding:4px 6px}
+  .band-edit-item input{padding:4px 6px;font-size:12px;border-radius:6px}
+  .band-edit-item .nm{width:56px}
+  .band-edit-item .pct{width:50px;text-align:center}
+  .band-edit-item em{font-size:11px;color:var(--ink3);font-style:normal}
+  .band-edit-item button{padding:1px 5px;font-size:12px;border:none;background:transparent;color:var(--bad)}
+  .band-edit-item button:hover{background:rgba(242,89,107,.1)}
+
+  .mini-stat{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink3);margin-top:10px}
+  .mini-stat b{color:var(--ink2);font-family:var(--mono)}
+
+  /* ============================================================
+     UI 增强层 v0.3 —— 只覆盖，不改结构逻辑
+     ============================================================ */
+  :root{
+    --r-card:16px; --r-ctl:10px;
+    --sh-2:0 10px 30px rgba(0,0,0,.3);
+    --hair:rgba(255,255,255,.045);
+    --gold:#f5c451; --silver:#c3cddd; --bronze:#d99b6c;
+  }
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-variant-numeric:tabular-nums;
+    background-image:
+      radial-gradient(1200px 600px at 15% -10%,#1b2745 0%,transparent 60%),
+      radial-gradient(900px 500px at 85% 0%,#241b3d 0%,transparent 55%),
+      linear-gradient(rgba(255,255,255,.013) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.013) 1px,transparent 1px);
+    background-size:auto,auto,48px 48px,48px 48px;
+    background-attachment:fixed;
+  }
+  /* 滚动条 */
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:rgba(0,0,0,.18)}
+  ::-webkit-scrollbar-thumb{background:#2f3d5e;border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+  ::-webkit-scrollbar-thumb:hover{background:#3c4d74;background-clip:padding-box}
+  /* 焦点可见 */
+  button:focus-visible,input:focus-visible,select:focus-visible{
+    outline:2px solid var(--accent);outline-offset:2px}
+  /* 卡片内高光 */
+  .panel{
+    box-shadow:var(--sh-2), inset 0 1px 0 var(--hair);
+    position:relative;
+  }
+  .panel::after{
+    content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.022),transparent 120px);
+  }
+  .panel > *{position:relative;z-index:1}
+  .panel h2{letter-spacing:.2px}
+
+  /* ---------- 主 tab 升级 ---------- */
+  .tabs{gap:10px}
+  .tab{
+    padding:11px 16px;gap:11px;align-items:center;
+    box-shadow:inset 0 1px 0 var(--hair);
+  }
+  .tab .tab-ic{
+    width:30px;height:30px;flex:0 0 auto;border-radius:9px;
+    display:grid;place-items:center;font-size:14px;font-weight:800;
+    background:rgba(154,168,194,.1);color:var(--ink3);transition:.18s;
+  }
+  .tab.on .tab-ic{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+    box-shadow:0 4px 12px rgba(91,140,255,.34);
+  }
+  .tab .tab-tx{display:flex;flex-direction:column;line-height:1.25;text-align:left}
+  .tab .tab-tx b{font-size:13.5px;font-weight:700}
+  .tab .tab-tx em{font-size:11px;font-style:normal;color:var(--ink3);margin-top:1px}
+  .tab.on .tab-tx em{color:#9db8ff}
+  .tab.on{position:relative}
+  .tab.on::after{
+    content:'';position:absolute;left:16px;right:16px;bottom:-1px;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+  }
+  .tab:hover .tab-ic{color:var(--ink2);background:rgba(154,168,194,.16)}
+
+  /* ---------- 按钮反馈 ---------- */
+  button{transition:transform .12s,background .16s,border-color .16s,box-shadow .16s}
+  button:active:not(:disabled){transform:translateY(1px) scale(.995)}
+  button.primary{box-shadow:0 6px 18px rgba(91,140,255,.3),inset 0 1px 0 rgba(255,255,255,.18)}
+  button.primary:hover{box-shadow:0 8px 24px rgba(91,140,255,.42),inset 0 1px 0 rgba(255,255,255,.22)}
+
+  /* ---------- KPI 卡 ---------- */
+  .kpi .c{
+    position:relative;overflow:hidden;
+    box-shadow:inset 0 1px 0 var(--hair);
+    transition:border-color .16s,transform .16s;
+  }
+  .kpi .c:hover{border-color:#3a4a70;transform:translateY(-1px)}
+  .kpi .c::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2),transparent);
+    opacity:.75;
+  }
+  .kpi .c .v{font-variant-numeric:tabular-nums;margin-top:1px}
+
+  /* ---------- 环形图柔光 ---------- */
+  .ring{filter:drop-shadow(0 0 18px rgba(91,140,255,.18))}
+  .ring .big{background:linear-gradient(135deg,#a9c2ff,#c7b4ff);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* ---------- 进度条光泽 ---------- */
+  .track{position:relative}
+  .fill{position:relative;overflow:hidden}
+  .fill::after{
+    content:'';position:absolute;inset:0;
+    background:repeating-linear-gradient(115deg,rgba(255,255,255,.16) 0 2px,transparent 2px 7px);
+    animation:stripe 1.6s linear infinite;
+  }
+  @keyframes stripe{from{background-position:0 0}to{background-position:14px 0}}
+
+  /* ---------- 综测表格 ---------- */
+  .sheet-wrap{box-shadow:var(--sh-2),inset 0 1px 0 var(--hair)}
+  .sheet tbody tr:nth-child(even) td{background:rgba(255,255,255,.014)}
+  .sheet tbody tr:nth-child(even) td:first-child{background:#18213a}
+  .sheet td{padding:5px 6px}
+  .sheet tbody tr{transition:background .12s}
+  /* 前三名奖牌 */
+  .rank-pill.m1{background:linear-gradient(135deg,rgba(245,196,81,.28),rgba(245,196,81,.12));
+    color:var(--gold);box-shadow:0 0 0 1px rgba(245,196,81,.3) inset}
+  .rank-pill.m2{background:linear-gradient(135deg,rgba(195,205,221,.26),rgba(195,205,221,.1));
+    color:var(--silver);box-shadow:0 0 0 1px rgba(195,205,221,.26) inset}
+  .rank-pill.m3{background:linear-gradient(135deg,rgba(217,155,108,.26),rgba(217,155,108,.1));
+    color:var(--bronze);box-shadow:0 0 0 1px rgba(217,155,108,.28) inset}
+  /* 总分列 */
+  .total-cell{
+    font-size:14px;letter-spacing:-.3px;
+    background:linear-gradient(135deg,#9db8ff,#c7b4ff);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+  }
+  .total-cell[data-cap="1"]{
+    background:none;-webkit-text-fill-color:var(--warn);color:var(--warn);
+  }
+  /* 输入框聚焦时整列提亮 */
+  .sheet input:focus{background:#12203a;box-shadow:0 0 0 2px rgba(91,140,255,.28)}
+
+  /* 表头下沿粘性阴影 */
+  .sheet thead th::after{
+    content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(91,140,255,.5),transparent);
+  }
+  .sheet thead th{position:sticky;top:0;background:#182136}
+
+  /* ---------- 空状态 ---------- */
+  .empty{
+    padding:30px 22px;text-align:center;border:1px dashed var(--line);
+    border-radius:13px;background:rgba(255,255,255,.012);
+  }
+  .empty .em-ic{
+    width:46px;height:46px;margin:0 auto 12px;border-radius:13px;
+    display:grid;place-items:center;font-size:20px;
+    background:rgba(91,140,255,.12);color:var(--accent);
+  }
+  .empty .em-t{font-size:13.5px;font-weight:600;margin-bottom:5px}
+  .empty .em-d{font-size:12px;color:var(--ink3);line-height:1.75;margin-bottom:14px}
+
+  /* ---------- 档位带 ---------- */
+  .band{transition:border-color .16s,transform .16s}
+  .band:hover{border-color:#3f5080;transform:translateY(-1px)}
+
+  /* ---------- 示例数据水印 ---------- */
+  .demo-flag{
+    display:none;position:fixed;top:14px;right:14px;z-index:400;
+    font-size:11px;font-weight:700;letter-spacing:.4px;
+    padding:6px 12px;border-radius:999px;
+    background:rgba(245,166,35,.16);color:var(--warn);
+    border:1px solid rgba(245,166,35,.4);
+    box-shadow:0 6px 18px rgba(0,0,0,.3);
+  }
+  .demo-flag.on{display:block}
+
+  /* 未填的分项：柔和提醒，不刺眼但一眼看得见 */
+  .sheet input.miss{
+    border-color:rgba(245,166,35,.55)!important;
+    background:rgba(245,166,35,.075)!important;
+  }
+  .sheet input.miss::placeholder{color:rgba(245,166,35,.75);font-weight:700}
+  .sheet input.miss:focus{
+    border-color:var(--warn)!important;
+    box-shadow:0 0 0 3px rgba(245,166,35,.18)!important;
+  }
+  .sheet .empty{border:0!important;background:transparent!important}
+
+  /* 可读性：次要文字提亮到 WCAG AA 以上，但比主文字暗，层次不塌 */
+  .hint,.mini-stat,.foot,
+  .kpi .c .k,
+  #zcSheet th,#zcTable th,.dim-table th,
+  #zcSheet th span,#zcTable th span,
+  #zcSheet td.mono,#zcTable td.mono{color:#8794ae!important}
+  .flex-between span:not([class]){color:#8794ae!important}
+  .step .n,.row label,.row .lbl{color:#8794ae!important}
+  /* 模块编号徽章：原来是蓝字压蓝底，同色系糊成一片 */
+  .mod .idx{color:#a9c3ff!important;background:rgba(91,140,255,.2)!important;
+            box-shadow:inset 0 0 0 1px rgba(91,140,255,.35)}
+  .rank-pill:not(.m1):not(.m2):not(.m3){color:#7ea6ff!important}
+
+  /* ---------- 窄屏适配 + 吸顶导航 ---------- */
+  .tabs{
+    position:sticky;top:0;z-index:20;
+    background:var(--bg);
+    background-image:linear-gradient(180deg,rgba(255,255,255,.035),transparent);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    padding:10px 0 12px;margin:-6px 0 18px;
+    border-bottom:1px solid var(--hair);
+  }
+  @media (max-width:920px){
+    .wrap{padding-left:14px;padding-right:14px}
+    .tab{padding:10px 13px;gap:9px}
+    .tab .tab-tx em{display:none}
+    .tab .tab-ic{width:30px;height:30px;font-size:15px}
+    .modal-box{width:calc(100% - 28px)!important;max-height:86vh;overflow-y:auto}
+    .ring{width:168px;height:168px}
+    .panel{padding:18px 16px}
+    .step{min-width:118px;padding:10px 12px}
+  }
+  @media (max-width:560px){
+    .kpi{grid-template-columns:repeat(2,1fr)!important;gap:8px}
+    .kpi .c{padding:11px}
+    .kpi .c .v{font-size:19px}
+    .tab .tab-tx b{font-size:13px}
+    .hint{font-size:12px;line-height:1.7}
+  }
+
+  /* ---------- 打印专用 ---------- */
+  .print-only{display:none}
+  @media print{
+    .print-only{display:block}
+    .demo-flag{display:none!important}
+  }
+
+
+  @media print{
+    body{background:#fff;color:#111;padding:0}
+    .steps,.badges,button,.foot,.hint,.tabs,.no-print{display:none!important}
+    .panel{border:1px solid #ddd;background:#fff;break-inside:avoid;margin-bottom:10px}
+    .kpi .c,.mod,.issue{background:#f7f8fa;border-color:#e3e6ec}
+    .ring .big,.kpi .c .v{color:#111}
+    .sheet-wrap{max-height:none;overflow:visible;border-color:#ddd}
+    .sheet th{background:#f0f2f6;color:#333;position:static}
+    .sheet td:first-child,.sheet th:first-child{position:static;background:#fff}
+    .sheet input{border:none;background:transparent;padding:2px 3px;color:#111}
+    .total-cell{color:#111}
+    :root{--ink:#111;--ink2:#333;--ink3:#666;--line:#ddd}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="logo">账</div>
+      <div>
+        <h1>学期账本</h1>
+        <div class="sub">学分体检 + 全班综测 · 每个数字都能点开看依据</div>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge">数据不出浏览器</span>
+      <span class="badge gray">不联网 · 不上传</span>
+      <span class="badge gray">规则可配，不内置任何学校算法</span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab on" data-tab="1">
+      <span class="tab-ic">◱</span>
+      <span class="tab-tx"><b>学分体检</b><em>自己用 · 查毕业还差多少</em></span>
+    </button>
+    <button class="tab" data-tab="2">
+      <span class="tab-ic">≡</span>
+      <span class="tab-tx"><b>全班综测</b><em>班委用 · 一晚上算完全班</em></span>
+    </button>
+  </nav>
+
+  <div class="demo-flag" id="demoFlag">示例数据 · 不是真实班级</div>
+
+  <!-- ============================================================ -->
+  <!-- TAB 1  学分体检                                              -->
+  <!-- ============================================================ -->
+  <div id="tab1">
+    <div class="steps" id="steps">
+      <div class="step on" data-go="1"><div class="n">STEP 01</div><div class="t">录入培养方案</div></div>
+      <div class="step" data-go="2"><div class="n">STEP 02</div><div class="t">录入成绩单</div></div>
+      <div class="step" data-go="3"><div class="n">STEP 03</div><div class="t">看诊断结果</div></div>
+    </div>
+
+    <section id="p1">
+      <div class="panel">
+        <h2><span class="dot"></span>一、培养方案：你学校要求你修什么</h2>
+        <p class="hint">
+          按你学校培养方案里的<b>模块</b>填（常见分法：通识必修 / 通识选修 / 学科基础 / 专业必修 / 专业选修 / 实践环节）。
+          只需要填<b>模块名 + 该模块要求的最低学分</b>，课程清单可以慢慢补——课程名填得越全，后面「归属可疑」的检查才越准。
+        </p>
+        <div class="row" style="margin-bottom:14px">
+          <div class="w110"><label>毕业总学分</label><input id="totalReq" type="number" value="165" min="0"></div>
+          <div class="grow"></div>
+          <button class="sm" onclick="addModule()">＋ 添加模块</button>
+        </div>
+        <div class="row" style="margin-bottom:14px">
+          <div class="grow"><textarea id="bulkPlan" rows="2" placeholder="模块多的时候直接粘：每行「模块名 要求学分」，例如  专业选修 24"></textarea></div>
+          <button class="sm" onclick="bulkParsePlan()">解析粘贴</button>
+        </div>
+        <div id="modules"></div>
+      </div>
+      <div class="flex-end">
+        <button class="ghost sm" onclick="loadDemo()">载入示例数据</button>
+        <button class="primary" onclick="go(2)">下一步：录入成绩单 →</button>
+      </div>
+    </section>
+
+    <section id="p2" class="hidden">
+      <div class="panel">
+        <h2><span class="dot"></span>二、成绩单：你已经修了什么</h2>
+        <p class="hint">
+          从教务系统复制粘贴最快（一列课程名、一列学分、一列成绩）。<b>挂科请把成绩填成原始不及格分数并选「未通过」</b>——
+          体检要能把无效学分揪出来，藏起来就没意义了。
+        </p>
+        <div class="row" style="margin-bottom:12px">
+          <div class="grow"><textarea id="bulk" rows="2" placeholder="批量粘贴：每行「课程名 学分 成绩」，例如  高等数学A 5 88"></textarea></div>
+          <button class="sm" onclick="bulkParse()">解析粘贴</button>
+        </div>
+        <div id="transcript"></div>
+        <div style="margin-top:12px"><button class="sm" onclick="addCourse()">＋ 添加一行</button></div>
+      </div>
+      <div class="flex-end">
+        <button class="ghost sm" onclick="go(1)">← 返回</button>
+        <button class="primary" onclick="go(3)">开始体检 →</button>
+      </div>
+    </section>
+
+    <section id="p3" class="hidden">
+      <div class="print-only" style="margin-bottom:16px">
+        <div style="text-align:center;font-size:17px;font-weight:800;letter-spacing:1px">毕业学分体检单</div>
+        <div style="text-align:center;font-size:11.5px;color:#555;margin-top:6px">
+          姓名：____________　学号：____________　专业：____________　生成日期：<span id="pcDate2"></span>
+        </div>
+      </div>
+      <div class="kpi" id="kpi"></div>
+      <div class="panel">
+        <h2><span class="dot"></span>体检结论</h2>
+        <div class="grid2">
+          <div class="ring-box">
+            <div class="ring">
+              <svg width="196" height="196" viewBox="0 0 196 196">
+                <circle cx="98" cy="98" r="84" fill="none" stroke="#0d1524" stroke-width="14"/>
+                <circle id="ringArc" cx="98" cy="98" r="84" fill="none" stroke="url(#g1)" stroke-width="14"
+                        stroke-linecap="round" stroke-dasharray="527.8" stroke-dashoffset="527.8"/>
+                <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#5b8cff"/><stop offset="100%" stop-color="#8b5cf6"/>
+                </linearGradient></defs>
+              </svg>
+              <div class="center">
+                <div class="big" id="ringPct">0%</div>
+                <div class="cap">学分完成度</div>
+              </div>
+            </div>
+            <div class="ring-sub" id="ringSub"></div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--ink3);font-weight:700;letter-spacing:.5px;margin-bottom:11px">各模块完成情况</div>
+            <div id="modBars"></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2><span class="dot"></span>需要处理的异常 <span id="issueCount" style="font-size:12px;color:var(--ink3);font-weight:600"></span></h2>
+        <div id="issues"></div>
+      </div>
+      <div class="panel">
+        <h2><span class="dot"></span>GPA 换算（三种口径并列，不是替你选）</h2>
+        <p class="hint">不同学校算法差得很大，所以这里同时给你三种口径的结果，<b>对外提交时请用你学校成绩单上那个口径</b>。</p>
+        <div id="gpaBox"></div>
+        <div class="divider"></div>
+        <div style="font-size:12px;color:var(--ink3);font-weight:700;margin-bottom:9px">计入 GPA 的课程明细</div>
+        <div style="overflow:auto"><table id="gpaTable"></table></div>
+      </div>
+      <div class="flex-end">
+        <button class="ghost sm" onclick="go(2)">← 改成绩单</button>
+        <button class="sm" onclick="exportJSON()">导出数据（JSON）</button>
+        <button class="primary" onclick="window.print()">导出体检单（打印 / 存 PDF）</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- TAB 2  全班综测                                              -->
+  <!-- ============================================================ -->
+  <div id="tab2" class="hidden">
+
+    <!-- 1. 维度与权重 -->
+    <div class="panel">
+      <div class="flex-between" style="margin-bottom:6px">
+        <h2><span class="dot"></span>一、测评维度与权重</h2>
+        <div style="display:flex;align-items:center;gap:9px">
+          <span style="font-size:11.5px;color:var(--ink3)">权重合计</span>
+          <span id="wSum" class="weight-sum ok">100%</span>
+        </div>
+      </div>
+      <p class="hint">
+        每个学校的分法都不一样，所以这里不写死。<b>填你学校综测细则里的原文口径</b>：几个维度、各占多少权重、单项满分多少。
+        加分项在第二步按人填，会自动并进对应维度。
+      </p>
+      <div style="overflow:auto">
+        <table class="dim-table">
+          <thead><tr><th>维度名称</th><th>权重 %</th><th>单项满分</th><th></th></tr></thead>
+          <tbody id="dimBody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:11px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="sm" onclick="addDim()">＋ 添加维度</button>
+        <button class="ghost sm" onclick="loadDimPreset()">恢复五育默认（15/65/8/6/6）</button>
+      </div>
+    </div>
+
+    <!-- 2. 名单与分数 -->
+    <div class="panel">
+      <div class="flex-between" style="margin-bottom:6px">
+        <h2><span class="dot"></span>二、全班名单与各项得分</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="sm" onclick="loadZcDemo()">载入示例班级（42 人）</button>
+          <button class="sm" onclick="openImport()">批量导入名单</button>
+        </div>
+      </div>
+      <p class="hint">
+        表格里直接改数字，总分和排名<b>实时跟着变</b>。点最右边的「±」给某个人记加减分（竞赛、班干部、志愿服务、违纪扣分都在这填）。
+        加减分会按维度并进去，<b>超出单项满分时自动封顶并标红提示</b>——封顶规则写进细则的学校很多，算漏了就是申诉。
+      </p>
+      <div class="sheet-wrap">
+        <table class="sheet" id="zcSheet"></table>
+      </div>
+      <div class="mini-stat" id="zcMini"></div>
+    </div>
+
+    <!-- 3. 排名与划线 -->
+    <div class="panel">
+      <div class="flex-between" style="margin-bottom:12px">
+        <h2><span class="dot"></span>三、排名、划线与公示自查</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="ghost sm" onclick="exportZcCSV()">导出 CSV</button>
+          <button class="primary sm" onclick="window.print()">打印公示表</button>
+        </div>
+      </div>
+      <div class="kpi" id="zcKpi"></div>
+      <div class="grade-band" id="zcBands"></div>
+      <div class="band-editor" id="bandEditor"></div>
+      <div class="divider"></div>
+      <div id="zcIssues"></div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="dot"></span>公示表（可直接打印 / 存 PDF）</h2>
+      <p class="hint">按总分降序。同分并列同名次，下一个名次顺延——这是最常见的公示写法。
+        <b>打印时会自动加上公示页眉和签字栏</b>，直接贴到班级群或公告栏就行。</p>
+
+      <div class="print-only" style="margin-bottom:14px">
+        <div style="text-align:center;font-size:17px;font-weight:800;letter-spacing:1px">
+          <span id="pcTitle">班级综合测评成绩公示表</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#555;
+             margin-top:10px;padding-bottom:8px;border-bottom:1.5px solid #333">
+          <span>班级：____________</span>
+          <span>学年学期：____________</span>
+          <span>公示日期：<span id="pcDate"></span></span>
+          <span>制表人：____________</span>
+        </div>
+      </div>
+
+      <div style="overflow:auto"><table id="zcTable"></table></div>
+
+      <div class="print-only" style="margin-top:18px;font-size:11.5px;color:#444;line-height:2">
+        <div style="border-top:1px solid #bbb;padding-top:10px">
+          说明：<br>
+          1. 本表按综合测评总分降序排列，同分并列同名次。<br>
+          2. 公示期为 ______ 年 ____ 月 ____ 日 至 ______ 年 ____ 月 ____ 日。<br>
+          3. 对成绩有异议，请在公示期内向班委会或辅导员提出，逾期不再受理。
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:26px">
+          <span>班委会签字：____________</span>
+          <span>辅导员签字：____________</span>
+          <span>日期：____________</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    学期账本 · 本地优先单文件版 v1.0<br>
+    全部计算在你的浏览器里完成，没有任何网络请求。录入内容只存在你本机的 localStorage，不会上传。<br>
+    本工具不内置任何学校的培养方案或综测细则，结论仅依据你录入的规则。
+    <button class="ghost sm" onclick="clearLocal()" style="margin-top:10px">清空本机数据</button>
+  </div>
+</div>
+
+<!-- 加减分弹窗 -->
+<div class="modal hidden" id="modal">
+  <div class="modal-box">
+    <h3 id="mTitle">加减分明细</h3>
+    <div class="sm-hint">一条一条加，格式跟综测表一致：<b>项目名 + 属于哪个维度 + 分值</b>。分值可以是负数（扣分）。没有证明材料就先不勾，导出时会被单列出来提醒。</div>
+    <div id="mList"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <button class="sm" onclick="addExtra()">＋ 加一条</button>
+      <div style="flex:1"></div>
+      <button class="primary sm" onclick="closeModal()">完成</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==================================================================
+   通用
+================================================================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let uid = 0;
+const nid = p => p + (++uid);
+let toastTimer;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('on'), 2200);
+}
+const num = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+
+/* 本机自动保存：只写 localStorage，不发任何网络请求 */
+const LS_KEY = 'xueqi-zhangben:v1';
+let saveTimer;
+function saveLocal(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{
+    try{
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        v:1, state, zc,
+        demo: $('#demoFlag').classList.contains('on'),
+        demoText: $('#demoFlag').textContent
+      }));
+    }catch(e){ /* 隐私模式 / 沙箱里存不了就算了，不影响使用 */ }
+  }, 300);
+}
+function restoreLocal(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return false;
+    const d = JSON.parse(raw);
+    if(!d || !d.state || !Array.isArray(d.state.modules)) return false;
+    state = d.state;
+    if(!Array.isArray(state.transcript)) state.transcript = [];
+    state.totalRequired = num(state.totalRequired);
+    if(d.zc && Array.isArray(d.zc.dims) && Array.isArray(d.zc.students)){
+      zc = d.zc;
+      if(!Array.isArray(zc.lines) || !zc.lines.length){
+        zc.lines = [{name:'一等',pct:10},{name:'二等',pct:20},{name:'三等',pct:30}];
+      }
+    }
+    if(d.demo){
+      const f = $('#demoFlag');
+      if(d.demoText) f.textContent = d.demoText;
+      f.classList.add('on');
+    }
+    return true;
+  }catch(e){ return false; }
+}
+function clearLocal(){
+  if(!confirm('确定清空本机保存的全部录入数据？清空后无法恢复。')) return;
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  location.reload();
+}
+document.addEventListener('input', saveLocal, true);
+document.addEventListener('change', saveLocal, true);
+
+/* 主 tab 切换 */
+$$('.tab').forEach(t => t.onclick = () => {
+  $$('.tab').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');
+  $('#tab1').classList.toggle('hidden', t.dataset.tab !== '1');
+  $('#tab2').classList.toggle('hidden', t.dataset.tab !== '2');
+  if(t.dataset.tab === '2') zcRenderAll();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+/* ==================================================================
+   TAB 1 — 学分体检
+================================================================== */
+let state = { totalRequired:165, modules:[], transcript:[] };
+
+function go(n){
+  [1,2,3].forEach(i => $('#p'+i).classList.toggle('hidden', i!==n));
+  $$('.step').forEach(s => s.classList.toggle('on', +s.dataset.go===n));
+  if(n===3) diagnose();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('#steps').addEventListener('click', e => {
+  const s = e.target.closest('.step'); if(s) go(+s.dataset.go);
+});
+
+function addModule(data){
+  state.modules.push({ id:nid('m'), name:data?.name||'', required:data?.required??'', courses:data?.courses||[] });
+  renderModules();
+}
+function delModule(id){ state.modules = state.modules.filter(m=>m.id!==id); renderModules(); }
+function addModCourse(id){
+  const m = state.modules.find(x=>x.id===id); if(!m) return;
+  m.courses.push({ id:nid('c'), name:'', credits:'' }); renderModules();
+}
+function delModCourse(mid,cid){
+  const m = state.modules.find(x=>x.id===mid); if(!m) return;
+  m.courses = m.courses.filter(c=>c.id!==cid); renderModules();
+}
+function bindModuleField(id, field, val){
+  const m = state.modules.find(x=>x.id===id); if(!m) return;
+  m[field] = field==='required' ? (val===''?'':num(val)) : val;
+  if(field==='name') renderTranscript();
+}
+function bindModCourse(mid,cid,field,val){
+  const m = state.modules.find(x=>x.id===mid); if(!m) return;
+  const c = m.courses.find(x=>x.id===cid); if(!c) return;
+  c[field] = field==='credits' ? (val===''?'':num(val)) : val;
+}
+function renderModules(){
+  saveLocal();
+  const box = $('#modules');
+  if(!state.modules.length){
+    box.innerHTML = `<div class="empty">
+      <div class="em-ic">▤</div>
+      <div class="em-t">还没有填培养方案</div>
+      <div class="em-d">培养方案决定了「哪个模块还差多少」。<br>不知道从哪开始，就先载一份示例看看结构。</div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button class="sm primary" onclick="loadDemo()">载入示例数据</button>
+        <button class="sm ghost" onclick="addModule()">我自己填</button>
+      </div>
+    </div>`;
+    return;
+  }
+  box.innerHTML = state.modules.map((m,i)=>`
+    <div class="mod">
+      <div class="mod-head">
+        <div class="idx">${i+1}</div>
+        <div style="flex:1"><input placeholder="模块名，如 通识必修 / 专业选修 / 实践环节"
+              value="${esc(m.name)}" oninput="bindModuleField('${m.id}','name',this.value)"></div>
+        <div class="w110"><input type="number" placeholder="要求学分" value="${m.required===''?'':m.required}"
+              oninput="bindModuleField('${m.id}','required',this.value)"></div>
+        <button class="danger" onclick="delModule('${m.id}')">删除</button>
+      </div>
+      <div class="course-list">
+        ${m.courses.map(c=>`
+          <div class="course-row">
+            <input placeholder="课程名（可留空，只算学分也行）" value="${esc(c.name)}"
+                   oninput="bindModCourse('${m.id}','${c.id}','name',this.value)">
+            <input type="number" placeholder="学分" style="width:76px;flex:0 0 76px" value="${c.credits===''?'':c.credits}"
+                   oninput="bindModCourse('${m.id}','${c.id}','credits',this.value)">
+            <button class="danger" onclick="delModCourse('${m.id}','${c.id}')">×</button>
+          </div>`).join('')}
+      </div>
+      <button class="ghost sm" style="margin-top:9px" onclick="addModCourse('${m.id}')">＋ 加一门课</button>
+    </div>`).join('');
+  $('#totalReq').value = state.totalRequired;
+}
+$('#totalReq').addEventListener('input', e => { state.totalRequired = num(e.target.value); });
+
+function bulkParsePlan(){
+  const raw = $('#bulkPlan').value.trim();
+  if(!raw){ toast('先粘贴点东西'); return; }
+  let added = 0, updated = 0;
+  raw.split(/\r?\n/).forEach(line=>{
+    const t = line.trim(); if(!t) return;
+    const parts = t.split(/[\t,]+|\s{2,}|\s+/).filter(Boolean);
+    if(parts.length < 2) return;
+    let req = null, end = parts.length;
+    if(/^\d+(\.\d+)?$/.test(parts[end-1])){ req = num(parts[end-1]); end--; }
+    if(req === null || end === 0) return;
+    const name = parts.slice(0,end).join(' ');
+    if(/^(模块|模块名|课程模块)$/.test(name)) return; // 跳过表头
+    const exist = state.modules.find(m=>m.name===name);
+    if(exist){ exist.required = req; updated++; }
+    else { state.modules.push({ id:nid('m'), name, required:req, courses:[] }); added++; }
+  });
+  renderModules(); $('#bulkPlan').value = '';
+  toast(added||updated ? `新增 ${added} 个模块，更新 ${updated} 个` : '没解析出来，试试「模块名 要求学分」');
+}
+
+function addCourse(data){
+  state.transcript.push({ id:nid('t'), name:data?.name||'', credits:data?.credits??'',
+    score:data?.score??'', pass:data?.pass!==false, module:data?.module||'' });
+  renderTranscript();
+}
+function delCourse(id){ state.transcript = state.transcript.filter(c=>c.id!==id); renderTranscript(); }
+function bindT(id, field, val){
+  const c = state.transcript.find(x=>x.id===id); if(!c) return;
+  if(field==='credits'||field==='score') c[field] = val===''?'':num(val);
+  else if(field==='pass') c.pass = val;
+  else c[field] = val;
+}
+function renderTranscript(){
+  saveLocal();
+  const box = $('#transcript');
+  const modOpts = state.modules.map(m=>m.name).filter(Boolean);
+  if(!state.transcript.length){
+    box.innerHTML = `<div class="empty">
+      <div class="em-ic">✎</div>
+      <div class="em-t">还没有成绩</div>
+      <div class="em-d">从教务系统把成绩单整列复制过来，粘进上面的框里，一次性解析。<br>一门一门手敲是最慢的路，尽量别走。</div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button class="sm" onclick="addCourse()">先手动加一门</button>
+      </div>
+    </div>`;
+    return;
+  }
+  box.innerHTML = `<div style="overflow:auto"><table>
+    <thead><tr>
+      <th style="min-width:190px">课程名</th><th style="width:80px">学分</th>
+      <th style="width:80px">成绩</th><th style="width:88px">是否通过</th>
+      <th style="min-width:130px">所属模块</th><th style="width:48px"></th>
+    </tr></thead><tbody>
+    ${state.transcript.map(c=>`<tr>
+      <td><input value="${esc(c.name)}" placeholder="课程名" oninput="bindT('${c.id}','name',this.value)"></td>
+      <td><input type="number" value="${c.credits===''?'':c.credits}" oninput="bindT('${c.id}','credits',this.value)"></td>
+      <td><input type="number" value="${c.score===''?'':c.score}" oninput="bindT('${c.id}','score',this.value)"></td>
+      <td><select onchange="bindT('${c.id}','pass',this.value==='1')">
+        <option value="1" ${c.pass?'selected':''}>通过</option>
+        <option value="0" ${!c.pass?'selected':''}>未通过</option>
+      </select></td>
+      <td><select onchange="bindT('${c.id}','module',this.value)">
+        <option value="">（未指定）</option>
+        ${modOpts.map(n=>`<option value="${esc(n)}" ${c.module===n?'selected':''}>${esc(n)}</option>`).join('')}
+      </select></td>
+      <td><button class="danger" onclick="delCourse('${c.id}')">×</button></td>
+    </tr>`).join('')}</tbody></table></div>`;
+}
+
+function bulkParse(){
+  const raw = $('#bulk').value.trim();
+  if(!raw){ toast('先粘贴点东西'); return; }
+  let n = 0;
+  raw.split(/\r?\n/).forEach(line=>{
+    const t = line.trim(); if(!t) return;
+    const parts = t.split(/[\t,]+|\s{2,}|\s+/).filter(Boolean);
+    if(parts.length < 2) return;
+    let credits = null, score = null, end = parts.length;
+    if(/^\d+(\.\d+)?$/.test(parts[end-1])){ score = num(parts[end-1]); end--; }
+    if(end > 1 && /^\d+(\.\d+)?$/.test(parts[end-1])){ credits = num(parts[end-1]); end--; }
+    const name = parts.slice(0,end).join(' ');
+    if(!name) return;
+    state.transcript.push({ id:nid('t'), name, credits: credits??'', score: score??'',
+      pass: score===null ? true : score>=60, module:'' });
+    n++;
+  });
+  renderTranscript(); $('#bulk').value = '';
+  toast(n ? `解析了 ${n} 门课` : '没解析出来，试试「课程名 学分 成绩」用空格分开');
+}
+
+function loadDemo(){
+  if((state.modules.length || state.transcript.length) && !confirm('载入示例会覆盖当前录入的培养方案和成绩单，继续？')) return;
+  state.totalRequired = 165;
+  state.transcript = [];
+  const mk = (name, required, courses) => ({ id:nid('m'), name, required,
+    courses:(courses||[]).map(([n,c])=>({id:nid('c'),name:n,credits:c})) });
+  state.modules = [
+    mk('通识必修',40,[['高等数学A(上)',5],['高等数学A(下)',5],['大学英语(一)',3],['大学英语(二)',3],['思想道德与法治',3]]),
+    mk('通识选修',12,[]),
+    mk('学科基础',30,[['线性代数',3],['概率论与数理统计',3],['电路分析基础',4],['信号与系统',4]]),
+    mk('专业必修',45,[['数据结构',4],['操作系统',4],['计算机网络',3],['数据库原理',3]]),
+    mk('专业选修',24,[]),
+    mk('实践环节',14,[['生产实习',4],['毕业设计',10]])
+  ];
+  const T = (name,credits,score,pass,module)=>{
+    state.transcript.push({id:nid('t'),name,credits,score,pass,module});
+  };
+  T('高等数学A(上)',5,78,true,'通识必修');
+  T('高等数学A(下)',5,55,false,'通识必修');
+  T('高等数学A(下)',5,71,true,'通识必修');
+  T('大学英语(一)',3,85,true,'通识必修');
+  T('大学英语(二)',3,82,true,'通识必修');
+  T('思想道德与法治',3,90,true,'通识必修');
+  T('中国近现代史纲要',3,88,true,'通识必修');
+  T('大学物理B',4,76,true,'学科基础');
+  T('线性代数',3,81,true,'学科基础');
+  T('概率论与数理统计',3,74,true,'学科基础');
+  T('电路分析基础',4,66,true,'学科基础');
+  T('信号与系统',4,59,false,'学科基础');
+  T('数据结构',4,83,true,'专业必修');
+  T('操作系统',4,77,true,'专业必修');
+  T('计算机网络',3,80,true,'专业必修');
+  T('数据库原理',3,72,true,'专业必修');
+  T('软件工程导论',3,86,true,'专业必修');
+  T('Python程序设计',2,93,true,'通识选修');
+  T('艺术鉴赏',2,95,true,'通识选修');
+  T('创新创业基础',2,89,true,'通识选修');
+  T('机器学习导论',3,91,true,'专业选修');
+  T('Web前端开发',2,87,true,'专业选修');
+  T('生产实习',4,92,true,'实践环节');
+  T('体育(一)',1,84,true,'');
+  T('军事理论',2,79,true,'通识必修');
+  T('大学物理实验',1,88,true,'学科基础');
+  renderModules(); renderTranscript();
+  const f = $('#demoFlag');
+  f.textContent = '示例数据 · 不是你的真实成绩';
+  f.classList.add('on');
+  toast('已载入示例数据（虚构的信息工程专业，用来演示诊断逻辑）');
+}
+
+function diagnose(){
+  const total = num(state.totalRequired);
+  const mods = state.modules.map(m=>({...m, required:num(m.required)}));
+  const byName = {};
+  mods.forEach(m=>{ if(m.name) byName[m.name] = m; });
+
+  const earned = {};
+  mods.forEach(m=> earned[m.id] = 0);
+  let earnedAll = 0;
+  state.transcript.forEach(c=>{
+    if(!c.pass) return;
+    const cr = num(c.credits);
+    earnedAll += cr;
+    const m = byName[c.module];
+    if(m) earned[m.id] += cr;
+  });
+
+  const gap = Math.max(0, total - earnedAll);
+  const pct = total>0 ? Math.min(100, Math.round(earnedAll/total*100)) : 0;
+  const failedCnt = state.transcript.filter(c=>!c.pass).length;
+  const issueList = [];
+
+  /* ① 挂科：区分真没解决 / 已重修通过 */
+  const passNames = new Set(state.transcript.filter(c=>c.pass && c.name).map(c=>c.name));
+  state.transcript.filter(c=>!c.pass).forEach(c=>{
+    const fixed = !!(c.name && passNames.has(c.name));
+    if(fixed){
+      issueList.push({ lv:'info', ic:'↻',
+        ti:`「${c.name}」有不及格原始记录（${c.score}），但你已重修 / 补考通过`,
+        de:`毕业学分按通过的那次算，这 ${c.credits||0} 学分已经回到「${c.module||'对应模块'}」。<b>这条不用慌，只是留痕</b>——成绩单原件上那个数字不会消失，保研 / 考研材料里若被问起，说明已重修通过即可。`});
+    } else {
+      issueList.push({ lv:'bad', ic:'✕',
+        ti:`「${c.name||'未命名课程'}」未通过，这 ${c.credits||0} 学分目前不计入`,
+        de:`成绩 <code>${c.score===''?'—':c.score}</code>。重修 / 补考 / 换修通过后，这 ${c.credits||0} 学分才会回到「${c.module||'未指定模块'}」。<b>这条时间成本最高，先排它</b>——补考和重修都有报名窗口，错过就是半年。`});
+    }
+  });
+
+  /* ①.5 同名课程重复：挂科+重修是正常的，两条都通过就会重复计学分 */
+  const nameCount = {};
+  state.transcript.forEach(c=>{ if(c.name && c.pass) nameCount[c.name] = (nameCount[c.name]||0) + 1; });
+  const dupNames = Object.keys(nameCount).filter(n=>nameCount[n]>1);
+  if(dupNames.length){
+    issueList.push({ lv:'warn', ic:'⧉',
+      ti:`${dupNames.length} 门课通过了不止一次，学分可能被重复累加`,
+      de:dupNames.slice(0,8).map(n=>`「${n}」×${nameCount[n]}`).join('、') +
+         `。<br>如果一条是挂科原始记录、一条是重修通过，这样算没问题；<b>如果两条都是通过，请删掉多余的一条</b>，否则总学分和模块学分都会偏高。`});
+  }
+
+  /* ② 模块缺口：必须区分「清单没填全」和「课没修够」 */
+  mods.forEach(m=>{
+    const got = earned[m.id];
+    if(!(m.required>0 && got < m.required)) return;
+    const d = +(m.required-got).toFixed(1);
+    const listedCr = m.courses.reduce((s,pc)=>s+num(pc.credits),0);
+    let why;
+    if(!m.courses.length){
+      why = '培养方案里这个模块还没列课程清单，补上后能算出具体缺哪几门。';
+    } else if(listedCr < m.required - 0.01){
+      why = `清单里列的课加起来只有 <code>${+listedCr.toFixed(1)}</code> 学分，而要求 <code>${m.required}</code>——<b>是清单没填全，不是你没修够</b>。差的 ${+(m.required-listedCr).toFixed(1)} 学分要么在你没列出来的课里，要么根本不属于这个模块。先把清单补全，否则这个「还差 ${d}」是虚的。`;
+    } else {
+      why = `清单覆盖 ${+listedCr.toFixed(1)} 学分，够要求；缺的 ${d} 学分来自清单里你还没通过的课。`;
+    }
+    issueList.push({ lv: d>=6?'bad':'warn', ic: d>=6?'⛔':'⚠️',
+      ti:`「${m.name||'未命名模块'}」还差 ${d} 学分`,
+      de:`要求 <code>${m.required}</code>，已获 <code>${+got.toFixed(1)}</code>。${why}` });
+  });
+
+  /* ③ 归属可疑：合并成一条 */
+  const suspicious = state.transcript.filter(c=>{
+    if(!(c.pass && c.module)) return false;
+    const m = byName[c.module];
+    if(!m || !m.courses.length) return false;
+    return !m.courses.some(pc=>pc.name && c.name && pc.name===c.name);
+  });
+  if(suspicious.length){
+    issueList.push({ lv:'info', ic:'?',
+      ti:`${suspicious.length} 门课被算进模块，但培养方案该模块的清单里没有它们`,
+      de:suspicious.map(c=>`「${c.name}」→ ${c.module}（${c.credits} 学分）`).join('、') +
+         `。<br>两种可能：① 学校允许跨模块抵扣，找教务确认一句即可；② 这些课其实属于别的模块。<b>把培养方案的课程清单补全</b>，这一条会自动收敛——补全之前它只是提醒，不是错误。`});
+  }
+
+  /* ④ 悬空学分：合并成一条 */
+  const floating = state.transcript.filter(c=>c.pass && !c.module);
+  if(floating.length){
+    const fc = floating.reduce((s,c)=>s+num(c.credits),0);
+    issueList.push({ lv:'warn', ic:'◇',
+      ti:`${floating.length} 门课没指定模块，共 ${+fc.toFixed(1)} 学分悬空`,
+      de:floating.map(c=>`「${c.name}」${c.credits} 学分`).join('、') +
+         `。<br>这些学分已经算进「总已获」，但没有算进任何模块，所以<b>上面每个模块的缺口看起来都比实际更大</b>。回第二步给它们选上模块即可。`});
+  }
+
+  /* ⑤ 总学分口径差 */
+  const sumModReq = mods.reduce((s,m)=>s+m.required,0);
+  if(total>0 && sumModReq>0 && Math.abs(sumModReq-total) > 0.01){
+    issueList.push({ lv:'info', ic:'Σ',
+      ti:`各模块要求加起来是 ${+sumModReq.toFixed(1)}，和毕业总学分 ${total} 不一致`,
+      de:`差 <code>${+(sumModReq-total).toFixed(1)}</code>。常见原因：总学分里含「课外实践 / 素拓」这类没单独列模块的部分，或者某个模块的要求填漏了。差得不大就以学校原文为准。`});
+  }
+  if(!mods.length){
+    issueList.push({ lv:'info', ic:'i', ti:'还没填培养方案模块',
+      de:'只填了成绩单的话，只能算总学分和 GPA，算不出「哪个模块缺」。回第一步补模块会更准。'});
+  }
+
+  /* 渲染 KPI */
+  $('#kpi').innerHTML = `
+    <div class="c"><div class="k">毕业总学分要求</div><div class="v">${total||'—'}</div></div>
+    <div class="c"><div class="k">已获有效学分</div><div class="v" style="color:var(--ok)">${+earnedAll.toFixed(1)}</div></div>
+    <div class="c"><div class="k">还差</div><div class="v" style="color:${gap>0?'var(--bad)':'var(--ok)'}">${+gap.toFixed(1)}</div></div>
+    <div class="c"><div class="k">未通过课程</div><div class="v" style="color:${failedCnt?'var(--bad)':'var(--ink2)'}">${failedCnt}<small>门</small></div></div>`;
+
+  const C = 2*Math.PI*84;
+  $('#ringArc').setAttribute('stroke-dasharray', C.toFixed(1));
+  $('#ringArc').setAttribute('stroke-dashoffset', (C*(1-pct/100)).toFixed(1));
+  $('#ringPct').textContent = pct + '%';
+  $('#ringSub').innerHTML = total>0
+    ? `已获 <b style="color:var(--ok)">${+earnedAll.toFixed(1)}</b> / 要求 <b>${total}</b><br>` +
+      (gap>0 ? `还差 <b style="color:var(--bad)">${+gap.toFixed(1)}</b> 学分` : `<b style="color:var(--ok)">学分已达标</b>`)
+    : '先在第一步填毕业总学分';
+
+  $('#modBars').innerHTML = mods.length ? mods.map(m=>{
+    const got = earned[m.id], req = m.required||0;
+    const p = req>0 ? Math.min(100, got/req*100) : 0;
+    const col = p>=100 ? 'var(--ok)' : p>=60 ? 'var(--accent)' : 'var(--bad)';
+    return `<div class="modbar">
+      <div class="top"><span class="name">${esc(m.name||'未命名模块')}</span>
+        <span class="num" style="color:${p>=100?'var(--ok)':'var(--ink2)'}">${+got.toFixed(1)} / ${req}</span></div>
+      <div class="track"><div class="fill" style="width:${p}%;background:${col}"></div></div></div>`;
+  }).join('') : '<div style="font-size:12.5px;color:var(--ink3)">还没有模块</div>';
+
+  $('#issues').innerHTML = issueList.length ? issueList.map(it=>`
+    <div class="issue ${it.lv}">
+      <div class="ic">${it.ic}</div>
+      <div class="bd"><div class="ti">${it.ti}</div><div class="de">${it.de}</div></div>
+    </div>`).join('')
+    : `<div class="issue ok"><div class="ic">✓</div><div class="bd">
+        <div class="ti">按你录入的规则，没查出问题</div>
+        <div class="de">模块都满了、没有挂科、每门课都归到了明确的模块。如果这跟你感觉不符，通常是培养方案还缺课程清单——补全后再跑一次。</div>
+      </div></div>`;
+  $('#issueCount').textContent = issueList.length ? `（${issueList.length} 条）` : '';
+
+  /* GPA */
+  const gradable = state.transcript.filter(c=>c.pass && c.score!=='' && num(c.score)>=0);
+  const csum = gradable.reduce((s,c)=>s+num(c.credits),0);
+  const wsum = gradable.reduce((s,c)=>s+num(c.credits)*num(c.score),0);
+  const weighted = csum>0 ? wsum/csum : 0;
+  const gpa40 = csum>0 ? gradable.reduce((s,c)=>s+num(c.credits)*scoreTo40(num(c.score)),0)/csum : 0;
+  const gpa50 = csum>0 ? gradable.reduce((s,c)=>s+num(c.credits)*scoreTo50(num(c.score)),0)/csum : 0;
+
+  $('#gpaBox').innerHTML = `
+    <div class="kpi" style="margin-bottom:0">
+      <div class="c"><div class="k">加权平均分（百分制）</div><div class="v">${gradable.length?weighted.toFixed(2):'—'}</div></div>
+      <div class="c"><div class="k">GPA（4.0 制 · 常见北大式）</div><div class="v" style="color:var(--accent)">${gradable.length?gpa40.toFixed(2):'—'}<small>/4.0</small></div></div>
+      <div class="c"><div class="k">GPA（5.0 制 · 常见绩点式）</div><div class="v" style="color:var(--accent2)">${gradable.length?gpa50.toFixed(2):'—'}<small>/5.0</small></div></div>
+      <div class="c"><div class="k">参与计算的课程</div><div class="v">${gradable.length}<small>门</small></div></div>
+    </div>`;
+
+  $('#gpaTable').innerHTML = `
+    <thead><tr><th>课程</th><th>学分</th><th>成绩</th><th>4.0 制绩点</th><th>5.0 制绩点</th><th>计入</th></tr></thead>
+    <tbody>${state.transcript.map(c=>{
+      const p = c.pass && c.score!=='';
+      return `<tr><td>${esc(c.name||'—')}</td><td class="mono">${c.credits||'—'}</td>
+        <td class="mono">${c.score===''?'—':c.score}</td>
+        <td class="mono">${p?scoreTo40(num(c.score)).toFixed(1):'—'}</td>
+        <td class="mono">${p?scoreTo50(num(c.score)).toFixed(1):'—'}</td>
+        <td style="color:${p?'var(--ok)':'var(--ink3)'}">${p?'✓':'不计'}</td></tr>`;
+    }).join('')}</tbody>`;
+
+  const _d = new Date();
+  const d2 = $('#pcDate2');
+  if(d2) d2.textContent =
+    `${_d.getFullYear()}-${String(_d.getMonth()+1).padStart(2,'0')}-${String(_d.getDate()).padStart(2,'0')}`;
+}
+function scoreTo40(s){
+  if(s>=90) return 4.0; if(s>=85) return 3.7; if(s>=82) return 3.3;
+  if(s>=78) return 3.0; if(s>=75) return 2.7; if(s>=72) return 2.3;
+  if(s>=68) return 2.0; if(s>=64) return 1.5; if(s>=60) return 1.0; return 0;
+}
+function scoreTo50(s){
+  if(s<60) return 0;
+  return Math.min(5, Math.max(0, s/10 - 5));
+}
+function exportJSON(){
+  const blob = new Blob([JSON.stringify({plan:state, zongce:zc}, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '学期账本-数据.json';
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('已导出 JSON');
+}
+
+/* ==================================================================
+   TAB 2 — 全班综测
+================================================================== */
+let zc = {
+  dims: [],
+  students: [],
+  lines: [{name:'一等',pct:10},{name:'二等',pct:20},{name:'三等',pct:30}]
+};
+let modalStudentId = null;
+let zcDirty = false;
+
+function loadDimPreset(){
+  zc.dims = [
+    {id:nid('d'), name:'德育', weight:15, max:100},
+    {id:nid('d'), name:'智育', weight:65, max:100},
+    {id:nid('d'), name:'体育', weight:8,  max:100},
+    {id:nid('d'), name:'美育', weight:6,  max:100},
+    {id:nid('d'), name:'劳育', weight:6,  max:100}
+  ];
+  zcRenderDims(); zcRenderAll();
+}
+function addDim(){
+  zc.dims.push({id:nid('d'), name:'', weight:0, max:100});
+  zcRenderDims(); zcRenderAll();
+}
+function delDim(id){
+  zc.dims = zc.dims.filter(d=>d.id!==id);
+  zc.students.forEach(s=>{
+    delete s.base[id];
+    s.extras = s.extras.filter(e=>e.dimId!==id);
+  });
+  zcRenderDims(); zcRenderAll();
+}
+function bindDim(id, field, val){
+  const d = zc.dims.find(x=>x.id===id); if(!d) return;
+  d[field] = (field==='name') ? val : num(val);
+  // 不重建维度输入框，否则每敲一个数字都会丢焦点
+  zcUpdateWeightSum(); zcRenderSheet(); zcCalcAndRender();
+}
+function zcUpdateWeightSum(){
+  const sum = zc.dims.reduce((s,d)=>s+num(d.weight),0);
+  const el = $('#wSum');
+  el.textContent = (+sum.toFixed(2)) + '%';
+  el.className = 'weight-sum ' + (Math.abs(sum-100)<0.01 ? 'ok' : 'bad');
+}
+function zcRenderDims(){
+  $('#dimBody').innerHTML = zc.dims.map(d=>`
+    <tr>
+      <td><input value="${esc(d.name)}" placeholder="如 德育 / 学业 / 实践" oninput="bindDim('${d.id}','name',this.value)"></td>
+      <td><input type="number" value="${d.weight}" min="0" max="100" oninput="bindDim('${d.id}','weight',this.value)"></td>
+      <td><input type="number" value="${d.max}" min="1" oninput="bindDim('${d.id}','max',this.value)"></td>
+      <td><button class="danger" onclick="delDim('${d.id}')">×</button></td>
+    </tr>`).join('');
+  zcUpdateWeightSum();
+}
+
+/* ---- 名单 ---- */
+function addStudent(data){
+  const s = { id:nid('s'), name:data?.name||'', sno:data?.sno||'', base:{}, extras:[] };
+  zc.dims.forEach(d=> s.base[d.id] = data?.base?.[d.id] ?? '');
+  zc.students.push(s);
+  zcRenderSheet(); zcCalcAndRender();
+}
+function delStudent(id){
+  zc.students = zc.students.filter(s=>s.id!==id);
+  zcRenderSheet(); zcCalcAndRender();
+}
+function bindBase(sid, dimId, val){
+  const s = zc.students.find(x=>x.id===sid); if(!s) return;
+  s.base[dimId] = val===''?'':num(val);
+  // 不重渲染表格（会丢焦点），只重算结果
+  zcCalcAndRender();
+}
+function bindStudent(sid, field, val){
+  const s = zc.students.find(x=>x.id===sid); if(!s) return;
+  s[field] = val;
+}
+
+function zcRenderSheet(){
+  saveLocal();
+  const t = $('#zcSheet');
+  if(!zc.students.length){
+    t.innerHTML = `<thead><tr><th>姓名</th><th>学号</th></tr></thead>
+      <tbody><tr><td colspan="99" style="padding:0">
+        <div class="empty" style="border:none;background:transparent;padding:34px 22px">
+          <div class="em-ic">☰</div>
+          <div class="em-t">这个班还没有名单</div>
+          <div class="em-d">从 Excel 或教务系统把「姓名 学号」整列复制过来，粘贴即导入。<br>
+            想先看效果，就载入一个 42 人的示例班级。</div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <button class="sm primary" onclick="openImport()">批量导入名单</button>
+            <button class="sm ghost" onclick="loadZcDemo()">载入示例班级</button>
+          </div>
+        </div>
+      </td></tr></tbody>`;
+    return;
+  }
+  const head = `<thead><tr>
+    <th style="min-width:44px">#</th>
+    <th style="min-width:86px">姓名</th>
+    <th style="min-width:112px">学号</th>
+    ${zc.dims.map(d=>`<th style="min-width:78px;text-align:center">${esc(d.name||'—')}<br>
+      <span style="font-weight:400;color:#4f5c78;font-size:10px">${d.weight}%</span></th>`).join('')}
+    <th style="min-width:66px;text-align:center">加减分</th>
+    <th style="min-width:74px;text-align:center">总分</th>
+    <th style="min-width:60px;text-align:center">名次</th>
+    <th style="min-width:42px"></th>
+  </tr></thead>`;
+  // 空名单的情况在上面已经提前 return，这里只处理有人的表格
+  const body = zc.students.map((s,i)=>`<tr data-sid="${s.id}">
+    <td class="mono" style="color:var(--ink3)">${i+1}</td>
+    <td class="nm"><input value="${esc(s.name)}" placeholder="姓名"
+        oninput="bindStudent('${s.id}','name',this.value)"></td>
+    <td class="sno"><input value="${esc(s.sno)}" placeholder="学号"
+        oninput="bindStudent('${s.id}','sno',this.value)"></td>
+    ${zc.dims.map(d=>{
+      const empty = s.base[d.id]===''||s.base[d.id]===undefined;
+      return `<td style="text-align:center">
+      <input type="number" step="0.5" class="${empty?'miss':''}"
+             value="${empty?'':s.base[d.id]}" placeholder="?"
+             title="${empty?'这一项还没填，空着会按 0 分计入总分':''}"
+             style="text-align:center" oninput="bindBase('${s.id}','${d.id}',this.value)"></td>`;
+    }).join('')}
+    <td style="text-align:center">
+      <button class="ghost sm" style="padding:5px 9px;font-size:11.5px"
+        onclick="openModal('${s.id}')">± ${s.extras.length||''}</button></td>
+    <td style="text-align:center" class="total-cell" data-total="${s.id}">—</td>
+    <td style="text-align:center" data-rank="${s.id}"><span class="rank-pill">—</span></td>
+    <td><button class="danger" style="padding:5px 8px" onclick="delStudent('${s.id}')">×</button></td>
+  </tr>`).join('');
+  t.innerHTML = head + `<tbody>${body}</tbody>`;
+}
+
+/* ---- 计算 ---- */
+function zcCompute(){
+  const dims = zc.dims;
+  const wSum = dims.reduce((s,d)=>s+num(d.weight),0);
+  const rows = zc.students.map(s=>{
+    const detail = {};
+    let total = 0;
+    const capped = [];
+    dims.forEach(d=>{
+      const base = num(s.base[d.id]);
+      const ex = s.extras.filter(e=>e.dimId===d.id).reduce((a,e)=>a+num(e.delta),0);
+      let raw = base + ex;
+      const mx = num(d.max) || 100;
+      let v = raw;
+      if(raw > mx){ v = mx; capped.push({dim:d, raw, mx}); }
+      if(raw < 0){ v = 0; capped.push({dim:d, raw, mx:0}); }
+      detail[d.id] = v;
+      total += v * (num(d.weight) / 100);
+    });
+    return { s, detail, total: +total.toFixed(2), capped };
+  });
+  // 排名（同分并列）
+  const sorted = [...rows].sort((a,b)=> b.total - a.total);
+  let rank = 0, prev = null;
+  sorted.forEach((r,i)=>{
+    if(prev === null || Math.abs(r.total - prev) > 0.005){ rank = i+1; prev = r.total; }
+    r.rank = rank;
+  });
+  return { rows, sorted, wSum };
+}
+
+function zcRenderBandsEditor(){
+  const box = $('#bandEditor'); if(!box) return;
+  box.innerHTML = `<span class="lbl">奖助档位</span>` + zc.lines.map((l,i)=>`
+    <span class="band-edit-item">
+      <input class="nm" value="${esc(l.name)}" placeholder="名称" oninput="bindLine(${i},'name',this.value)">
+      <input class="pct" type="number" min="0" max="100" value="${l.pct}" oninput="bindLine(${i},'pct',this.value)">
+      <em>%</em>
+      <button onclick="delLine(${i})" title="删除这一档">×</button>
+    </span>`).join('')
+    + `<button class="ghost sm" onclick="addLine()">＋ 加一档</button>`;
+}
+function bindLine(i, field, val){
+  const l = zc.lines[i]; if(!l) return;
+  l[field] = field==='pct' ? num(val) : val;
+  zcCalcAndRender();
+}
+function addLine(){
+  zc.lines.push({ name:'新档', pct:10 });
+  zcRenderBandsEditor(); zcCalcAndRender(); saveLocal();
+}
+function delLine(i){
+  zc.lines.splice(i,1);
+  zcRenderBandsEditor(); zcCalcAndRender(); saveLocal();
+}
+
+function zcCalcAndRender(){
+  const { rows, sorted, wSum } = zcCompute();
+  const byId = {};
+  rows.forEach(r=> byId[r.s.id] = r);
+
+  // 只更新总分/名次单元格，不碰输入框
+  rows.forEach(r=>{
+    const tEl = document.querySelector(`[data-total="${r.s.id}"]`);
+    if(tEl){
+      tEl.textContent = r.total.toFixed(2);
+      tEl.dataset.cap = r.capped.length ? '1' : '0';
+      tEl.style.color = '';
+      tEl.title = r.capped.length
+        ? '有维度超出满分被截断：' + r.capped.map(c=>`${c.dim.name} 原始 ${(+c.raw.toFixed(2))}`).join('；')
+        : '';
+    }
+    const rEl = document.querySelector(`[data-rank="${r.s.id}"]`);
+    if(rEl){
+      const medal = r.rank===1?'m1':r.rank===2?'m2':r.rank===3?'m3':'';
+      rEl.innerHTML = `<span class="rank-pill ${medal}">${r.s.name?r.rank:'—'}</span>`;
+    }
+  });
+
+  // KPI
+  const n = sorted.length;
+  const avg = n ? sorted.reduce((s,r)=>s+r.total,0)/n : 0;
+  const top = sorted[0];
+  const maxT = top ? top.total : 0;
+  const minT = n ? sorted[n-1].total : 0;
+  const missing = rows.filter(r=>zc.dims.some(d=>r.s.base[d.id]===''||r.s.base[d.id]===undefined)).length;
+  $('#zcKpi').innerHTML = `
+    <div class="c"><div class="k">班级人数</div><div class="v">${n}<small>人</small></div></div>
+    <div class="c"><div class="k">平均综测</div><div class="v" style="color:var(--accent)">${n?avg.toFixed(2):'—'}</div></div>
+    <div class="c"><div class="k">最高 / 最低</div><div class="v" style="font-size:15px">${n?maxT.toFixed(1)+' / '+minT.toFixed(1):'—'}</div></div>
+    <div class="c"><div class="k">有人分项没填</div><div class="v" style="color:${missing?'var(--warn)':'var(--ok)'}">${missing}<small>人</small></div></div>`;
+
+  // 划线（按录入顺序往下切，切满为止，不越界）
+  const bands = [];
+  let from = 1;
+  zc.lines.forEach(l=>{
+    const pct = num(l.pct);
+    if(pct <= 0 || from > n) return;
+    const cnt = Math.max(1, Math.round(n * pct / 100));
+    const to = Math.min(n, from + cnt - 1);
+    bands.push({ name:l.name||'档', pct, from, to });
+    from = to + 1;
+  });
+  $('#zcBands').innerHTML = bands.map(b=>
+    `<span class="band">${esc(b.name)} ${b.pct}% · 第 <b>${b.from}–${b.to}</b> 名</span>`).join('')
+    + `<span class="band">未划入 <b>${Math.max(0, n - (from-1))}</b> 人</span>`;
+
+  // 问题自查
+  const issues = [];
+  if(Math.abs(wSum-100) > 0.01){
+    issues.push({lv:'bad', ic:'Σ', ti:`权重合计 ${+wSum.toFixed(2)}%，不等于 100%`,
+      de:`总分会被等比例放大或缩小，排名一般不受影响，但<b>绝对分值会是错的</b>，公示时别人一算就对不上。把权重改成合计 100 再导表。`});
+  }
+  const noName = zc.students.filter(s=>!s.name.trim()).length;
+  if(noName) issues.push({lv:'warn', ic:'✎', ti:`${noName} 个人还没填姓名`, de:'公示表里会显示为空。先补齐姓名再导出。'});
+  const dupSno = (() => {
+    const m = {}; const d = [];
+    zc.students.forEach(s=>{ if(!s.sno) return; if(m[s.sno]) d.push(s.sno); else m[s.sno]=1; });
+    return [...new Set(d)];
+  })();
+  if(dupSno.length) issues.push({lv:'warn', ic:'⧉', ti:`学号重复：${dupSno.slice(0,6).join('、')}${dupSno.length>6?' 等':''}`,
+    de:`同一学号出现两次，通常是名单粘重了。重复的人会被算两次，直接影响划线人数。`});
+  if(missing) issues.push({lv:'warn', ic:'▢', ti:`${missing} 个人有分项没填`,
+    de:`空着的那一项会按 <code>0</code> 计入，直接把这个人压到班尾。如果他其实是漏填而不是真的 0 分，这就是一次误判——导出前逐个确认。`});
+  const overMax = rows.filter(r=>r.capped.length>0);
+  if(overMax.length) issues.push({lv:'warn', ic:'⤒', ti:`${overMax.length} 个人有维度超出满分、已被封顶`,
+    de:overMax.slice(0,5).map(r=>`「${r.s.name||'(未填姓名)'}」`+r.capped.map(c=>`${c.dim.name} 原始 ${(+c.raw.toFixed(2))} → ${c.mx}`).join('、')).join('；')
+      + `。封顶规则各校不同（有的按单项封顶、有的按加分总额封顶），<b>按你学校细则复核一遍</b>。`});
+  const noProof = [];
+  zc.students.forEach(s=> s.extras.forEach(e=>{ if(!e.proof && num(e.delta)>0) noProof.push({s, e}); }));
+  if(noProof.length) issues.push({lv:'info', ic:'⎘', ti:`${noProof.length} 条加分标了「无证明」`,
+    de:noProof.slice(0,6).map(({s,e})=>`「${s.name||'(未填姓名)'}」${e.name||'未命名项目'} +${e.delta}`).join('；')
+      + `。公示期最容易被质疑的就是这些。导出前把证明材料收齐，或者先把它们从总分里摘出去另算。`});
+  const dupExtra = [];
+  zc.students.forEach(s=>{
+    const seen = {};
+    s.extras.forEach(e=>{
+      const key = e.dimId + '|' + (e.name||'').trim();
+      if(seen[key]) dupExtra.push({s, name:e.name});
+      seen[key] = 1;
+    });
+  });
+  if(dupExtra.length) issues.push({lv:'warn', ic:'⧉', ti:`${dupExtra.length} 条加分疑似重复登记`,
+    de:dupExtra.slice(0,6).map(({s,name})=>`「${s.name||'(未填姓名)'}」${name||'未命名项目'}`).join('；')
+      + `。同一维度下同名项目记了两次，可能是同一次获奖被录了两遍。`});
+  const ties = (() => {
+    const g = {};
+    sorted.forEach(r=>{ const k = r.total.toFixed(2); (g[k] = g[k] || []).push(r); });
+    return Object.entries(g).filter(([,v])=>v.length>1);
+  })();
+  if(ties.length) issues.push({lv:'info', ic:'＝', ti:`${ties.length} 组同分并列`,
+    de:ties.slice(0,4).map(([k,v])=>`${k} 分：${v.map(r=>r.s.name||'(未填)').join('、')}`).join('；')
+      + `。已按并列同名次处理。如果学校要求同分再比单项（一般先比智育），这里需要人工定序。`});
+
+  $('#zcIssues').innerHTML = issues.length ? issues.map(it=>`
+    <div class="issue ${it.lv}"><div class="ic">${it.ic}</div>
+      <div class="bd"><div class="ti">${it.ti}</div><div class="de">${it.de}</div></div></div>`).join('')
+    : `<div class="issue ok"><div class="ic">✓</div><div class="bd">
+        <div class="ti">没查出结构性问题</div>
+        <div class="de">权重合计 100%、没有重复学号、没人漏填分项、没有超封顶、没有重复加分。可以导表公示了。</div>
+      </div></div>`;
+
+  // 公示表
+  $('#zcTable').innerHTML = `
+    <thead><tr>
+      <th>名次</th><th>姓名</th><th>学号</th>
+      ${zc.dims.map(d=>`<th style="text-align:center">${esc(d.name||'—')}</th>`).join('')}
+      <th style="text-align:center">加分</th>
+      <th style="text-align:center">总分</th>
+      <th style="text-align:center">档位</th>
+    </tr></thead>
+    <tbody>${sorted.map(r=>{
+      const ex = r.s.extras.reduce((a,e)=>a+num(e.delta),0);
+      let g = '';
+      bands.forEach(b=>{ if(r.rank>=b.from && r.rank<=b.to) g = b.name; });
+      return `<tr>
+        <td><span class="rank-pill ${r.rank===1?'m1':r.rank===2?'m2':r.rank===3?'m3':''}">${r.rank}</span></td>
+        <td>${esc(r.s.name||'—')}</td>
+        <td class="mono" style="font-size:11.5px">${esc(r.s.sno||'—')}</td>
+        ${zc.dims.map(d=>`<td class="mono" style="text-align:center">${(+r.detail[d.id].toFixed(1))}</td>`).join('')}
+        <td class="mono" style="text-align:center;color:${ex>0?'var(--ok)':ex<0?'var(--bad)':'var(--ink3)'}">${ex>0?'+':''}${+ex.toFixed(1)}</td>
+        <td class="mono" style="text-align:center;font-weight:800">${r.total.toFixed(2)}</td>
+        <td style="text-align:center">${g?`<span class="grade-pill">${g}</span>`:'—'}</td>
+      </tr>`;
+    }).join('')}</tbody>`;
+
+  // 底部小统计
+  $('#zcMini').innerHTML = `
+    <span>已录入 <b>${zc.students.length}</b> 人</span>
+    <span>维度 <b>${zc.dims.length}</b> 项</span>
+    <span>加减分条目 <b>${zc.students.reduce((a,s)=>a+s.extras.length,0)}</b> 条</span>
+    <span>权重合计 <b style="color:${Math.abs(wSum-100)<0.01?'var(--ok)':'var(--bad)'}">${+wSum.toFixed(2)}%</b></span>`;
+
+  // 打印页眉日期
+  const _d = new Date();
+  const dateEl = $('#pcDate');
+  if(dateEl) dateEl.textContent =
+    `${_d.getFullYear()}-${String(_d.getMonth()+1).padStart(2,'0')}-${String(_d.getDate()).padStart(2,'0')}`;
+}
+
+function zcRenderAll(){
+  if(!zc.dims.length) loadDimPreset();
+  zcRenderDims(); zcRenderSheet(); zcCalcAndRender();
+}
+
+/* ---- 加减分弹窗 ---- */
+function openModal(sid){
+  modalStudentId = sid;
+  const s = zc.students.find(x=>x.id===sid); if(!s) return;
+  $('#mTitle').textContent = `${s.name || '(未填姓名)'} 的加减分明细`;
+  renderModalList();
+  $('#modal').classList.remove('hidden');
+}
+function closeModal(){
+  $('#modal').classList.add('hidden');
+  modalStudentId = null;
+  zcRenderSheet(); zcCalcAndRender();
+}
+function renderModalList(){
+  const s = zc.students.find(x=>x.id===modalStudentId); if(!s) return;
+  $('#mList').innerHTML = s.extras.length ? s.extras.map(e=>`
+    <div class="extra-row">
+      <input placeholder="项目名，如 数学建模省一" value="${esc(e.name)}" style="flex:1"
+             oninput="bindExtra('${e.id}','name',this.value)">
+      <select onchange="bindExtra('${e.id}','dimId',this.value)">
+        ${zc.dims.map(d=>`<option value="${d.id}" ${e.dimId===d.id?'selected':''}>${esc(d.name||'—')}</option>`).join('')}
+      </select>
+      <input type="number" step="0.5" value="${e.delta}" oninput="bindExtra('${e.id}','delta',this.value)">
+      <label class="proof"><input type="checkbox" ${e.proof?'checked':''}
+        onchange="bindExtra('${e.id}','proof',this.checked)">有证明</label>
+      <button class="danger" onclick="delExtra('${e.id}')">×</button>
+    </div>`).join('')
+    : `<div class="empty" style="padding:22px">
+        <div class="em-ic" style="width:38px;height:38px;font-size:16px">＋</div>
+        <div class="em-t">还没有加减分记录</div>
+        <div class="em-d">竞赛、班干部、志愿服务、宿舍扣分——综测表里真正拉开差距的就是这些条目。<br>点下面「＋ 加一条」开始记。</div>
+      </div>`;
+}
+function addExtra(){
+  const s = zc.students.find(x=>x.id===modalStudentId); if(!s) return;
+  s.extras.push({ id:nid('e'), name:'', dimId: zc.dims[0]?.id || '', delta:1, proof:false });
+  renderModalList(); saveLocal();
+}
+function delExtra(eid){
+  const s = zc.students.find(x=>x.id===modalStudentId); if(!s) return;
+  s.extras = s.extras.filter(e=>e.id!==eid);
+  renderModalList(); saveLocal();
+}
+function bindExtra(eid, field, val){
+  const s = zc.students.find(x=>x.id===modalStudentId); if(!s) return;
+  const e = s.extras.find(x=>x.id===eid); if(!e) return;
+  e[field] = field==='delta' ? num(val) : val;
+}
+
+/* ---- 批量导入 ---- */
+function openImport(){
+  const dimNames = zc.dims.map(d=>d.name||'—').join(' ');
+  const raw = prompt(
+`粘贴全班名单，一行一个人。支持三种格式：
+
+【1】只有名单：姓名 学号
+【2】名单+分数：姓名 学号 ${dimNames}
+【3】从 Excel 直接复制（制表符分隔，同【2】的顺序）
+
+当前维度顺序：${dimNames}
+（想改顺序或维度，先在上面「维度与权重」里调整）`);
+  if(!raw) return;
+  let n = 0;
+  raw.split(/\r?\n/).forEach(line=>{
+    const t = line.trim(); if(!t) return;
+    const parts = t.split(/[\t,]+|\s{2,}|\s+/).filter(Boolean);
+    if(!parts.length) return;
+    // 第一个是姓名
+    const name = parts[0];
+    if(/^(姓名|名字)$/.test(name)) return; // 跳过表头
+    let idx = 1;
+    let sno = '';
+    if(parts[1] && /^[0-9A-Za-z]{4,}$/.test(parts[1])){ sno = parts[1]; idx = 2; }
+    const s = { id:nid('s'), name, sno, base:{}, extras:[] };
+    zc.dims.forEach((d,k)=>{
+      const v = parts[idx+k];
+      s.base[d.id] = (v===undefined || v==='') ? '' : num(v);
+    });
+    zc.students.push(s);
+    n++;
+  });
+  zcRenderSheet(); zcCalcAndRender();
+  if(n) $('#demoFlag').classList.remove('on');
+  toast(n ? `导入了 ${n} 个人` : '没解析出名单，检查一下每行是不是「姓名 学号 …」');
+}
+
+/* ---- 示例班级 42 人 ---- */
+function loadZcDemo(){
+  if(zc.students.length && !confirm('载入示例班级会覆盖当前名单和分数，继续？')) return;
+  if(!zc.dims.length) loadDimPreset();
+  const names = ['张浩然','李思远','王雨欣','刘子涵','陈嘉怡','杨博文','赵晨曦','黄一鸣','周雨桐','吴俊杰',
+    '徐晓彤','孙泽宇','马诗涵','朱明轩','胡佳琪','郭宇航','何欣然','高子豪','林清月','罗天翊',
+    '梁艺涵','宋浩宇','唐语彤','许铭轩','邓紫萱','冯亦然','曾俊熙','彭思彤','蒋天佑','蔡雨萌',
+    '潘奕辰','于书瑶','董家豪','袁梦琪','叶梓萱','杜柏宇','苏晚晴','吕承宇','卢星月','任子谦',
+    '沈亦菲','钟启明'];
+  const extraPool = [
+    {name:'数学建模竞赛 省级一等奖', dimName:'智育', delta:6, proof:true},
+    {name:'校级三好学生', dimName:'德育', delta:3, proof:true},
+    {name:'班级学习委员', dimName:'德育', delta:2, proof:true},
+    {name:'志愿服务 20 小时', dimName:'劳育', delta:4, proof:true},
+    {name:'校运动会 400 米第三', dimName:'体育', delta:2, proof:false},
+    {name:'宿舍卫生扣分', dimName:'劳育', delta:-2, proof:true},
+    {name:'校园歌手大赛参与', dimName:'美育', delta:1, proof:false},
+    {name:'大学生创新创业训练项目 主持', dimName:'智育', delta:5, proof:true},
+    {name:'旷课一次', dimName:'德育', delta:-1, proof:true},
+    {name:'程序设计竞赛 校二等奖', dimName:'智育', delta:3, proof:true}
+  ];
+  const pick = (arr) => arr[Math.floor(Math.random()*arr.length)];
+
+  zc.students = names.map((nm,i)=>{
+    const s = { id:nid('s'), name:nm, sno:'2024' + String(4158 + i).padStart(4,'0'), base:{}, extras:[] };
+    zc.dims.forEach(d=>{
+      // 智育给一个 68–96 的成绩区间，其余维度 80–98
+      const lo = d.name && d.name.includes('智') ? 68 : 80;
+      const hi = d.name && d.name.includes('智') ? 96 : 98;
+      s.base[d.id] = Math.round(lo + Math.random()*(hi-lo));
+    });
+    // 每人 0–3 条加分，同一项不重复抽
+    const cnt = Math.floor(Math.random()*4);
+    const pool = [...extraPool].sort(()=>Math.random()-0.5);
+    for(let k=0;k<cnt && k<pool.length;k++){
+      const p = pool[k];
+      const dim = zc.dims.find(d=>d.name===p.dimName) || zc.dims[0];
+      if(!dim) break;
+      s.extras.push({ id:nid('e'), name:p.name, dimId:dim.id, delta:p.delta, proof:p.proof });
+    }
+    return s;
+  });
+  zcRenderSheet(); zcCalcAndRender();
+  const f = $('#demoFlag');
+  f.textContent = '示例数据 · 不是真实班级';
+  f.classList.add('on');
+  toast('已生成 42 人示例班级（含随机加减分，用来演示自查逻辑）');
+}
+
+/* ---- 导出 CSV ---- */
+function exportZcCSV(){
+  const { sorted } = zcCompute();
+  const head = ['名次','姓名','学号', ...zc.dims.map(d=>d.name), '加分合计','总分'];
+  const lines = [head.join(',')];
+  sorted.forEach(r=>{
+    const ex = r.s.extras.reduce((a,e)=>a+num(e.delta),0);
+    lines.push([r.rank, r.s.name, r.s.sno,
+      ...zc.dims.map(d=>+r.detail[d.id].toFixed(1)), +ex.toFixed(1), r.total.toFixed(2)
+    ].map(v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`).join(','));
+  });
+  // 加 BOM，Excel 打开不乱码
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '班级综测公示表.csv';
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('已导出 CSV（Excel 可直接打开）');
+}
+
+/* ============ 启动 ============ */
+const restored = restoreLocal();
+renderModules();
+renderTranscript();
+if(zc.dims.length){ zcRenderDims(); zcRenderSheet(); zcCalcAndRender(); }
+else loadDimPreset();     // 第一次进来先把默认维度铺好
+zcRenderBandsEditor();
+if(restored) toast('已恢复上次录入的数据（只存在本机）');
+</script>
+</body>
+</html>
