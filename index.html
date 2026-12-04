@@ -449,6 +449,94 @@
     .total-cell{color:#111}
     :root{--ink:#111;--ink2:#333;--ink3:#666;--line:#ddd}
   }
+  /* ============ v1.1 视觉与口径控件 ============ */
+  :root{
+    --radius:14px;
+    --panel-grad:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,0) 42%);
+    --sh-1:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px rgba(3,7,15,.28);
+  }
+  body{letter-spacing:.01em}
+  .wrap{max-width:1080px}
+  header{margin-bottom:26px;align-items:center}
+  h1{font-size:23px;letter-spacing:.6px}
+  .sub{font-size:13px;line-height:1.6}
+  .logo{width:48px;height:48px;border-radius:15px;font-size:20px}
+
+  .tabs{gap:8px;padding:8px 0 14px;margin:-4px 0 22px}
+  .tab{border-radius:12px;padding:11px 18px;box-shadow:none}
+  .tab:hover{transform:translateY(-1px)}
+  .tab.on{box-shadow:0 10px 26px rgba(91,140,255,.18)}
+  .tab .tab-ic{filter:saturate(1.1)}
+
+  .panel{
+    border-radius:18px;padding:24px;
+    background:var(--panel-grad),var(--panel);
+    box-shadow:var(--sh-1);
+  }
+  .panel h2{font-size:15.5px;letter-spacing:.3px}
+  .panel h2 .dot{
+    width:4px;height:16px;border-radius:99px;
+    background:linear-gradient(180deg,var(--accent),var(--accent2));
+  }
+  .hint{font-size:12.5px;line-height:1.8;color:#8b98b3}
+  .divider{background:linear-gradient(90deg,transparent,var(--line),transparent);margin:20px 0}
+
+  .kpi .c{
+    border-radius:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008)),var(--panel2);
+  }
+  .kpi .c .k{font-size:11px;letter-spacing:.5px;color:#8895b0}
+  .kpi .c .v{letter-spacing:-.3px}
+
+  .sheet th{
+    position:sticky;top:0;z-index:5;
+    background:#182238;
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border-bottom:1px solid #33405f;
+  }
+  .sheet tbody tr:nth-child(even) td{background:rgba(255,255,255,.014)}
+  .sheet tbody tr:hover td{background:rgba(91,140,255,.055)}
+  .sheet td,.sheet th{font-variant-numeric:tabular-nums}
+  .sheet-wrap{border-radius:14px}
+
+  .total-cell{font-variant-numeric:tabular-nums}
+  button{border-radius:10px;min-height:36px}
+  button.primary{background:linear-gradient(135deg,#5b8cff,#7c66f0)}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+    outline:2px solid rgba(91,140,255,.55);outline-offset:2px
+  }
+
+  .mod{border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.018),rgba(255,255,255,0)),var(--panel2)}
+  .issue{border-radius:12px;background:linear-gradient(90deg,rgba(245,166,35,.06),transparent 40%),var(--panel2)}
+  .issue.bad{background:linear-gradient(90deg,rgba(242,89,107,.07),transparent 40%),var(--panel2)}
+
+  .calc-rule{
+    display:flex;align-items:center;gap:11px;flex-wrap:wrap;
+    padding:12px 14px;margin:0 0 14px;border-radius:12px;
+    background:rgba(91,140,255,.055);border:1px solid rgba(91,140,255,.18);
+  }
+  .calc-rule-label{font-size:12px;font-weight:700;color:#b9c7e2;letter-spacing:.2px}
+  .calc-rule select,.calc-rule input{width:auto;min-width:150px;padding:7px 10px;font-size:12.5px}
+  .calc-rule-note{flex:1;min-width:220px;font-size:11.5px;line-height:1.7;color:var(--ink3)}
+
+  .gpa-note{
+    margin-top:12px;padding:11px 13px;border-radius:11px;font-size:12px;line-height:1.75;
+    color:#96a3bd;background:rgba(255,255,255,.02);border:1px dashed #33405f;
+  }
+  .gpa-note b{color:#c6d3ea}
+
+  @media (max-width:560px){
+    .panel{padding:18px 14px;border-radius:16px}
+    .calc-rule{gap:8px}
+    .calc-rule select,.calc-rule input{min-width:0;width:100%}
+    .calc-rule-note{min-width:0}
+  }
+  @media print{
+    .calc-rule,.gpa-note{display:none!important}
+    .panel{box-shadow:none;background:#fff}
+    .sheet th{position:static;background:#f0f2f6}
+    .sheet tbody tr:nth-child(even) td{background:#fff}
+  }
 </style>
 </head>
 <body>
@@ -526,6 +614,14 @@
         <div class="row" style="margin-bottom:12px">
           <div class="grow"><textarea id="bulk" rows="2" placeholder="批量粘贴：每行「课程名 学分 成绩」，例如  高等数学A 5 88"></textarea></div>
           <button class="sm" onclick="bulkParse()">解析粘贴</button>
+        </div>
+        <div class="calc-rule">
+          <div class="calc-rule-label">同一门课有多次成绩时，GPA / 加权分按</div>
+          <select id="gpaMode" onchange="setGpaMode(this.value)">
+            <option value="best">最高一次（多数学校重修覆盖）</option>
+            <option value="first">首次成绩（部分学校明文规定）</option>
+          </select>
+          <div class="calc-rule-note">挂科记录仍保留在异常清单里；口径只影响 GPA 与加权平均分。毕业学分按课程名去重，通过一次即计一次。</div>
         </div>
         <div id="transcript"></div>
         <div style="margin-top:12px"><button class="sm" onclick="addCourse()">＋ 添加一行</button></div>
@@ -651,6 +747,12 @@
       <div class="kpi" id="zcKpi"></div>
       <div class="grade-band" id="zcBands"></div>
       <div class="band-editor" id="bandEditor"></div>
+      <div class="calc-rule">
+        <div class="calc-rule-label">加分合计上限</div>
+        <input id="extraCap" type="number" min="0" step="0.5" placeholder="0 = 不限"
+               style="width:110px;flex:0 0 110px" oninput="setExtraCap(this.value)">
+        <div class="calc-rule-note">很多细则写「加分累计不超过 X 分」。超过时按比例压缩到上限，并在下面的自查里单独提示；填 0 表示不限制。</div>
+      </div>
       <div class="divider"></div>
       <div id="zcIssues"></div>
     </div>
@@ -692,8 +794,9 @@
   </div>
 
   <div class="foot">
-    学期账本 · 本地优先单文件版 v1.0<br>
+    学期账本 · 本地优先单文件版 v1.1<br>
     全部计算在你的浏览器里完成，没有任何网络请求。录入内容只存在你本机的 localStorage，不会上传。<br>
+    计算口径：毕业学分按课程名去重、通过即计；GPA 与加权分按你选定的重修口径；综测 = Σ(维度分×权重)，单项超满分封顶，加分合计可设上限。<br>
     本工具不内置任何学校的培养方案或综测细则，结论仅依据你录入的规则。
     <button class="ghost sm" onclick="clearLocal()" style="margin-top:10px">清空本机数据</button>
   </div>
@@ -755,11 +858,17 @@ function restoreLocal(){
     state = d.state;
     if(!Array.isArray(state.transcript)) state.transcript = [];
     state.totalRequired = num(state.totalRequired);
+    if(state.gpaMode !== 'first') state.gpaMode = 'best';
+    const gm = $('#gpaMode');
+    if(gm) gm.value = state.gpaMode;
     if(d.zc && Array.isArray(d.zc.dims) && Array.isArray(d.zc.students)){
       zc = d.zc;
       if(!Array.isArray(zc.lines) || !zc.lines.length){
         zc.lines = [{name:'一等',pct:10},{name:'二等',pct:20},{name:'三等',pct:30}];
       }
+      zc.extraCap = num(zc.extraCap);
+      const ec = $('#extraCap');
+      if(ec) ec.value = zc.extraCap || '';
     }
     if(d.demo){
       const f = $('#demoFlag');
@@ -790,7 +899,13 @@ $$('.tab').forEach(t => t.onclick = () => {
 /* ==================================================================
    TAB 1 — 学分体检
 ================================================================== */
-let state = { totalRequired:165, modules:[], transcript:[] };
+let state = { totalRequired:165, modules:[], transcript:[], gpaMode:'best' };
+
+function setGpaMode(v){
+  state.gpaMode = v === 'first' ? 'first' : 'best';
+  saveLocal();
+  if(!$('#p3').classList.contains('hidden')) diagnose();
+}
 
 function go(n){
   [1,2,3].forEach(i => $('#p'+i).classList.toggle('hidden', i!==n));
@@ -1015,9 +1130,14 @@ function diagnose(){
 
   const earned = {};
   mods.forEach(m=> earned[m.id] = 0);
+  /* 真实口径：同一门课只计一次学分（挂科+重修通过只算通过的那次学分） */
   let earnedAll = 0;
+  const seenPass = new Set();
   state.transcript.forEach(c=>{
     if(!c.pass) return;
+    const key = (c.name||'').trim();
+    if(key && seenPass.has(key)) return;
+    if(key) seenPass.add(key);
     const cr = num(c.credits);
     earnedAll += cr;
     const m = byName[c.module];
@@ -1044,15 +1164,15 @@ function diagnose(){
     }
   });
 
-  /* ①.5 同名课程重复：挂科+重修是正常的，两条都通过就会重复计学分 */
+  /* ①.5 同名课程重复：已按课程名去重，这里只做提醒 */
   const nameCount = {};
   state.transcript.forEach(c=>{ if(c.name && c.pass) nameCount[c.name] = (nameCount[c.name]||0) + 1; });
   const dupNames = Object.keys(nameCount).filter(n=>nameCount[n]>1);
   if(dupNames.length){
     issueList.push({ lv:'warn', ic:'⧉',
-      ti:`${dupNames.length} 门课通过了不止一次，学分可能被重复累加`,
+      ti:`${dupNames.length} 门课通过了不止一次，学分已自动按课程名去重`,
       de:dupNames.slice(0,8).map(n=>`「${n}」×${nameCount[n]}`).join('、') +
-         `。<br>如果一条是挂科原始记录、一条是重修通过，这样算没问题；<b>如果两条都是通过，请删掉多余的一条</b>，否则总学分和模块学分都会偏高。`});
+         `。<br>挂科原始记录 + 重修通过是正常情况，学分只计一次；<b>如果这是本校两门不同的同名课</b>（比如「大学英语（一）」「大学英语（二）」被你写成了同一个名字），请改成不同名称，否则会少算学分。`});
   }
 
   /* ② 模块缺口：必须区分「清单没填全」和「课没修够」 */
@@ -1147,8 +1267,17 @@ function diagnose(){
       </div></div>`;
   $('#issueCount').textContent = issueList.length ? `（${issueList.length} 条）` : '';
 
-  /* GPA */
-  const gradable = state.transcript.filter(c=>c.pass && c.score!=='' && num(c.score)>=0);
+  /* GPA：同名课程按所选口径只留一条（默认取最高分），挂科不进入 GPA */
+  const gpaMode = state.gpaMode === 'first' ? 'first' : 'best';
+  const pool = {};
+  state.transcript.filter(c=>c.pass && c.score!=='' && num(c.score)>=0).forEach(c=>{
+    const key = (c.name||'').trim() || ('#'+c.id);
+    const cur = pool[key];
+    if(!cur){ pool[key] = c; return; }
+    if(gpaMode === 'best' && num(c.score) > num(cur.score)) pool[key] = c;
+  });
+  const gradable = Object.values(pool);
+  const usedIds = new Set(gradable.map(c=>c.id));
   const csum = gradable.reduce((s,c)=>s+num(c.credits),0);
   const wsum = gradable.reduce((s,c)=>s+num(c.credits)*num(c.score),0);
   const weighted = csum>0 ? wsum/csum : 0;
@@ -1161,17 +1290,19 @@ function diagnose(){
       <div class="c"><div class="k">GPA（4.0 制 · 常见北大式）</div><div class="v" style="color:var(--accent)">${gradable.length?gpa40.toFixed(2):'—'}<small>/4.0</small></div></div>
       <div class="c"><div class="k">GPA（5.0 制 · 常见绩点式）</div><div class="v" style="color:var(--accent2)">${gradable.length?gpa50.toFixed(2):'—'}<small>/5.0</small></div></div>
       <div class="c"><div class="k">参与计算的课程</div><div class="v">${gradable.length}<small>门</small></div></div>
-    </div>`;
+    </div>
+    <div class="gpa-note">口径：同名课程取<b>${gpaMode==='best'?'最高一次':'首次成绩'}</b>；挂科不计入 GPA（多数学校如此）；<b>只统计通过的课程</b>。若你学校规定挂科按 0 计，请把该课改成「已通过、成绩 0」再算。</div>`;
 
   $('#gpaTable').innerHTML = `
     <thead><tr><th>课程</th><th>学分</th><th>成绩</th><th>4.0 制绩点</th><th>5.0 制绩点</th><th>计入</th></tr></thead>
     <tbody>${state.transcript.map(c=>{
-      const p = c.pass && c.score!=='';
+      const p = c.pass && c.score!=='' && usedIds.has(c.id);
+      const dupSkip = c.pass && c.score!=='' && !usedIds.has(c.id);
       return `<tr><td>${esc(c.name||'—')}</td><td class="mono">${c.credits||'—'}</td>
         <td class="mono">${c.score===''?'—':c.score}</td>
         <td class="mono">${p?scoreTo40(num(c.score)).toFixed(1):'—'}</td>
         <td class="mono">${p?scoreTo50(num(c.score)).toFixed(1):'—'}</td>
-        <td style="color:${p?'var(--ok)':'var(--ink3)'}">${p?'✓':'不计'}</td></tr>`;
+        <td style="color:${p?'var(--ok)':'var(--ink3)'}">${p?'✓ 计入':(dupSkip?'同课未采用':'不计')}</td></tr>`;
     }).join('')}</tbody>`;
 
   const _d = new Date();
@@ -1203,7 +1334,8 @@ function exportJSON(){
 let zc = {
   dims: [],
   students: [],
-  lines: [{name:'一等',pct:10},{name:'二等',pct:20},{name:'三等',pct:30}]
+  lines: [{name:'一等',pct:10},{name:'二等',pct:20},{name:'三等',pct:30}],
+  extraCap: 0
 };
 let modalStudentId = null;
 let zcDirty = false;
@@ -1334,13 +1466,21 @@ function zcRenderSheet(){
 function zcCompute(){
   const dims = zc.dims;
   const wSum = dims.reduce((s,d)=>s+num(d.weight),0);
+  const capTotal = num(zc.extraCap);
   const rows = zc.students.map(s=>{
     const detail = {};
     let total = 0;
     const capped = [];
+    const cappedExtra = [];
+    /* 细则常见写法：加分累计不超过 X 分，超出按比例压缩（扣分不参与压缩） */
+    const posSum = s.extras.filter(e=>num(e.delta) > 0).reduce((a,e)=>a+num(e.delta),0);
+    const scale = (capTotal > 0 && posSum > capTotal) ? capTotal / posSum : 1;
     dims.forEach(d=>{
       const base = num(s.base[d.id]);
-      const ex = s.extras.filter(e=>e.dimId===d.id).reduce((a,e)=>a+num(e.delta),0);
+      const ex = s.extras.filter(e=>e.dimId===d.id).reduce((a,e)=>{
+        const v = num(e.delta);
+        return a + (v > 0 ? v * scale : v);
+      }, 0);
       let raw = base + ex;
       const mx = num(d.max) || 100;
       let v = raw;
@@ -1349,7 +1489,8 @@ function zcCompute(){
       detail[d.id] = v;
       total += v * (num(d.weight) / 100);
     });
-    return { s, detail, total: +total.toFixed(2), capped };
+    if(scale < 1) cappedExtra.push({ raw: posSum, cap: capTotal, scale });
+    return { s, detail, total: +total.toFixed(2), capped, cappedExtra };
   });
   // 排名（同分并列）
   const sorted = [...rows].sort((a,b)=> b.total - a.total);
@@ -1376,6 +1517,10 @@ function bindLine(i, field, val){
   const l = zc.lines[i]; if(!l) return;
   l[field] = field==='pct' ? num(val) : val;
   zcCalcAndRender();
+}
+function setExtraCap(val){
+  zc.extraCap = val === '' ? 0 : num(val);
+  zcCalcAndRender(); saveLocal();
 }
 function addLine(){
   zc.lines.push({ name:'新档', pct:10 });
@@ -1458,6 +1603,10 @@ function zcCalcAndRender(){
   if(overMax.length) issues.push({lv:'warn', ic:'⤒', ti:`${overMax.length} 个人有维度超出满分、已被封顶`,
     de:overMax.slice(0,5).map(r=>`「${r.s.name||'(未填姓名)'}」`+r.capped.map(c=>`${c.dim.name} 原始 ${(+c.raw.toFixed(2))} → ${c.mx}`).join('、')).join('；')
       + `。封顶规则各校不同（有的按单项封顶、有的按加分总额封顶），<b>按你学校细则复核一遍</b>。`});
+  const overCap = rows.filter(r=>r.cappedExtra.length>0);
+  if(overCap.length) issues.push({lv:'info', ic:'⌁', ti:`${overCap.length} 个人加分超过合计上限，已按比例压缩`,
+    de:`上限 <code>${+num(zc.extraCap).toFixed(2)}</code> 分。` + overCap.slice(0,4).map(r=>`「${r.s.name||'(未填姓名)'}」原始加分 ${+r.cappedExtra[0].raw.toFixed(2)}`).join('；')
+      + `。<br>压缩比例对每条加分一致，不影响谁多谁少，但会让总分与「原始加分直接相加」的算法略有差异——<b>申报前按学校细则确认是「封顶」还是「压缩」</b>。`});
   const noProof = [];
   zc.students.forEach(s=> s.extras.forEach(e=>{ if(!e.proof && num(e.delta)>0) noProof.push({s, e}); }));
   if(noProof.length) issues.push({lv:'info', ic:'⎘', ti:`${noProof.length} 条加分标了「无证明」`,
@@ -1502,7 +1651,11 @@ function zcCalcAndRender(){
       <th style="text-align:center">档位</th>
     </tr></thead>
     <tbody>${sorted.map(r=>{
-      const ex = r.s.extras.reduce((a,e)=>a+num(e.delta),0);
+      const sc = r.cappedExtra.length ? r.cappedExtra[0].scale : 1;
+      const ex = r.s.extras.reduce((a,e)=>{
+        const v = num(e.delta);
+        return a + (v > 0 ? v * sc : v);
+      }, 0);
       let g = '';
       bands.forEach(b=>{ if(r.rank>=b.from && r.rank<=b.to) g = b.name; });
       return `<tr>
@@ -1676,7 +1829,11 @@ function exportZcCSV(){
   const head = ['名次','姓名','学号', ...zc.dims.map(d=>d.name), '加分合计','总分'];
   const lines = [head.join(',')];
   sorted.forEach(r=>{
-    const ex = r.s.extras.reduce((a,e)=>a+num(e.delta),0);
+    const sc = r.cappedExtra.length ? r.cappedExtra[0].scale : 1;
+    const ex = r.s.extras.reduce((a,e)=>{
+      const v = num(e.delta);
+      return a + (v > 0 ? v * sc : v);
+    }, 0);
     lines.push([r.rank, r.s.name, r.s.sno,
       ...zc.dims.map(d=>+r.detail[d.id].toFixed(1)), +ex.toFixed(1), r.total.toFixed(2)
     ].map(v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`).join(','));
@@ -1692,6 +1849,8 @@ function exportZcCSV(){
 
 /* ============ 启动 ============ */
 const restored = restoreLocal();
+$('#gpaMode').value = state.gpaMode;
+$('#extraCap').value = zc.extraCap ? zc.extraCap : '';
 renderModules();
 renderTranscript();
 if(zc.dims.length){ zcRenderDims(); zcRenderSheet(); zcCalcAndRender(); }
